@@ -1,0 +1,282 @@
+# id|sigla|nome|desenho|cores (camisa, segunda, número)|calção|meia     cores: r vermelho R grená b azul B marinho c celeste s azul claro w branco k preto g verde G verde escuro y amarelo o laranja p roxo a cinza d dourado m rosa t turquesa n marrom l verde claro
+@BRA1|Brasileirão Série A|Brasil|1
+614|FLA|Flamengo|aros|r k w|w|k
+1023|PAL|Palmeiras|liso|G w w|w|G
+609|CRU|Cruzeiro|liso|b w w|w|w
+2462|FLU|Fluminense|listras3|R G w|w|w
+10010|BAH|Bahia|liso|w b r|b|r
+679|CAP|Athletico-PR|listrasD|r k w|k|r
+221|SAN|Santos|liso|w k k|w|w
+330|CAM|Atlético-MG|listras|k w w|k|w
+8793|RBB|RB Bragantino|liso|w r r|w|w
+199|COR|Corinthians|liso|w k k|k|w
+585|SAO|São Paulo|faixaH2|w r k|w|w
+978|VAS|Vasco|faixa|k w r|k|k
+2125|VIT|Vitória|aros|r k w|w|k
+210|GRE|Grêmio|listras3|c k w|k|w
+3876|MIR|Mirassol|liso|y g g|g|y
+776|CFC|Coritiba|faixaH|w G G|k|w
+x1|NOV|Novorizontino|liso|y k k|k|y
+10492|JUV|Juventude|listras|g w k|w|g
+x2|VIL|Vila Nova|liso|r w w|w|r
+10870|FOR|Fortaleza|listras3|b r w|b|r
+@BRA2|Brasileirão Série B|Brasil|2
+537|BOT|Botafogo|listras|k w w|k|k
+6600|INT|Internacional|liso|r w w|w|w
+10997|REM|Remo|liso|B w w|w|B
+17776|CHA|Chapecoense|liso|g w w|g|g
+8718|SPT|Sport|aros|r k y|k|k
+2029|CEA|Ceará|listras|k w w|k|w
+x3|ACG|Atlético-GO|aros|r k w|k|r
+x4|CRI|Criciúma|listras|y k k|k|y
+x5|CRB|CRB|faixaH|r w w|w|r
+x6|GOI|Goiás|liso|g w w|g|g
+x7|OPE|Operário|listras|k w w|k|k
+x8|SBE|São Bernardo|liso|y k k|k|y
+x9|BSP|Botafogo-SP|faixaH2|r k w|k|r
+x10|ATH|Athletic|listras|k w w|k|w
+x11|CUI|Cuiabá|liso|y G G|G|y
+x12|NAU|Náutico|listras|r w k|w|r
+x13|MAR|Maringá|liso|k w w|k|k
+x14|FER|Ferroviária|liso|R w w|w|R
+x15|STC|Santa Cruz|faixaH2|w r k|k|w
+x16|INL|Inter de Limeira|listras|k w w|k|w
+@ENG1|Premier League|Inglaterra|1
+281|MCI|Manchester City|liso|s w B|w|s
+11|ARS|Arsenal|mangas|r w w|w|r
+631|CHE|Chelsea|liso|b w w|b|w
+31|LIV|Liverpool|liso|r w w|r|r
+148|TOT|Tottenham|liso|w B B|B|w
+985|MUN|Manchester United|liso|r k w|w|k
+762|NEW|Newcastle|listras|k w w|k|k
+989|BOU|Bournemouth|listras|r k w|k|k
+703|NFO|Nottingham Forest|liso|r w w|w|r
+1237|BHA|Brighton|listras|b w w|b|w
+1148|BRE|Brentford|listras|r w k|k|k
+405|AVL|Aston Villa|mangas|R s w|w|s
+29|EVE|Everton|liso|b w w|w|w
+873|CRY|Crystal Palace|listras3|b r w|b|b
+289|SUN|Sunderland|listras|r w k|k|k
+399|LEE|Leeds|liso|w b y|w|w
+931|FUL|Fulham|liso|w k k|k|w
+x20|COV|Coventry|liso|s w B|s|s
+677|IPS|Ipswich|liso|b w w|w|b
+3008|HUL|Hull City|listras|o k w|k|o
+@ESP1|La Liga|Espanha|1
+418|RMA|Real Madrid|liso|w d B|w|w
+131|BAR|Barcelona|listras|B R y|B|B
+13|ATM|Atlético de Madrid|listras|r w b|b|r
+1050|VIL|Villarreal|liso|y b b|y|y
+681|RSO|Real Sociedad|listras|b w k|w|b
+150|BET|Real Betis|listras|g w k|w|g
+621|ATH|Athletic Bilbao|listras|r w k|k|k
+940|CEL|Celta|liso|s w B|w|s
+368|SEV|Sevilla|liso|w r r|w|w
+714|ESP|Espanyol|listras|b w w|b|b
+1049|VAL|Valencia|liso|w k o|k|w
+3368|LEV|Levante|listras|b R w|b|b
+1531|ELC|Elche|faixaH|w g g|w|w
+331|OSA|Osasuna|liso|r B w|B|r
+367|RAY|Rayo Vallecano|faixa|w r k|w|w
+3709|GET|Getafe|liso|b w w|b|b
+1108|ALA|Alavés|listras|b w k|b|w
+x21|RAC|Racing Santander|liso|w g k|k|k
+897|DEP|Deportivo|listras|b w k|b|b
+1084|MLG|Málaga|listras|c w B|w|c
+@ITA1|Serie A|Itália|1
+46|INT|Inter de Milão|listras|b k w|k|k
+506|JUV|Juventus|listras|w k d|w|w
+12|ROM|Roma|liso|R y y|w|R
+5|MIL|Milan|listras|r k w|w|k
+6195|NAP|Napoli|liso|c w w|w|c
+800|ATA|Atalanta|listras|b k w|k|k
+1047|COM|Como|liso|b w w|b|b
+398|LAZ|Lazio|liso|s w B|w|s
+1025|BOL|Bologna|listras|r B w|w|B
+430|FIO|Fiorentina|liso|p w w|p|p
+6574|SAS|Sassuolo|listras|g k w|k|k
+410|UDI|Udinese|listras|w k k|k|w
+1390|CAG|Cagliari|metade|r B w|B|B
+130|PAR|Parma|cruz|w k y|w|w
+416|TOR|Torino|liso|R w w|w|R
+252|GEN|Genoa|metade|r B w|B|B
+1005|LEC|Lecce|listras|y r b|b|b
+607|VEN|Venezia|liso|k o g|k|k
+8970|FRO|Frosinone|liso|y b b|b|y
+2919|MON|Monza|liso|r w w|r|r
+@GER1|Bundesliga|Alemanha|1
+27|BAY|Bayern de Munique|liso|r w w|r|r
+23826|RBL|RB Leipzig|liso|w r r|r|w
+16|BVB|Borussia Dortmund|liso|y k k|k|y
+15|LEV|Bayer Leverkusen|listras|r k w|k|r
+79|STU|Stuttgart|faixaH|w r r|w|w
+24|SGE|Eintracht Frankfurt|listras|k r w|k|k
+533|TSG|Hoffenheim|liso|b w w|b|b
+60|SCF|Freiburg|liso|r k w|k|r
+86|SVW|Werder Bremen|liso|g w w|w|g
+18|BMG|Borussia M'gladbach|liso|w k g|w|w
+3|KOE|Colônia|liso|w r r|r|w
+167|FCA|Augsburg|liso|w g r|w|w
+39|M05|Mainz|liso|r w w|w|r
+89|FCU|Union Berlin|liso|r w w|w|r
+41|HSV|Hamburgo|liso|w b k|r|b
+33|S04|Schalke 04|liso|b w w|w|b
+x22|ELV|Elversberg|listras|k w w|k|k
+127|SCP|Paderborn|liso|b k w|k|b
+@FRA1|Ligue 1|França|1
+583|PSG|Paris Saint-Germain|triV|B r w|B|B
+244|OM|Marseille|liso|w c c|w|w
+667|RCS|Strasbourg|liso|c w w|w|c
+162|ASM|Monaco|diag|r w k|w|r
+273|REN|Rennes|liso|r k w|k|r
+1082|LIL|Lille|liso|r B w|B|r
+826|LEN|Lens|listras|y r k|k|r
+1041|OL|Lyon|liso|w r b|w|w
+417|NIC|Nice|listras|k r w|k|k
+415|TOU|Toulouse|liso|p w w|p|p
+1158|LOR|Lorient|liso|o k k|k|o
+10004|PFC|Paris FC|liso|B s w|B|B
+290|AUX|Auxerre|liso|w b b|w|w
+3911|BRS|Brest|liso|r w w|w|r
+1420|ANG|Angers|listras|k w w|k|k
+738|HAC|Le Havre|metade|s B w|B|s
+1095|TRO|Troyes|liso|b w w|b|b
+x23|LMN|Le Mans|liso|r y w|r|r
+@POR1|Primeira Liga|Portugal|1
+336|SCP|Sporting|aros|g w y|k|g
+720|FCP|Porto|listras|b w b|b|w
+294|SLB|Benfica|liso|r w w|w|r
+1075|SCB|Braga|mangas|r w w|w|r
+3329|FAM|Famalicão|liso|w b b|b|w
+2420|VSC|Vitória de Guimarães|liso|w k k|w|w
+1465|EST|Estoril|liso|y b b|b|y
+2521|ALV|Alverca|liso|b r w|b|r
+2425|RIO|Rio Ave|listras|g w k|w|g
+2423|STA|Santa Clara|liso|r w w|r|r
+2424|GVI|Gil Vicente|liso|r b w|b|r
+8024|ARO|Arouca|liso|y b b|b|y
+979|MOR|Moreirense|xadrez|g w k|w|g
+2431|EAM|Estrela da Amadora|listras3|r g w|w|r
+982|NAC|Nacional|listras|k w y|k|k
+3268|CPI|Casa Pia|liso|k w w|k|k
+x24|VIS|Académico de Viseu|liso|k w w|k|k
+x25|CSM|Marítimo|listras|g r w|w|g
+@ARG1|Liga Argentina|Argentina|1
+209|RIV|River Plate|faixa|w r k|k|w
+189|BOC|Boca Juniors|faixaH|b y y|b|b
+1444|RAC|Racing|listras|s w k|k|s
+1418|ROS|Rosario Central|listras|b y w|b|b
+1775|SLO|San Lorenzo|listras|B r w|B|B
+288|EST|Estudiantes|listras|r w k|k|w
+3938|TAL|Talleres|listras|B w w|B|B
+12179|IRV|Indep. Rivadavia|liso|b w w|b|b
+1029|VEL|Vélez Sarsfield|chevron|w b b|w|w
+333|LAN|Lanús|liso|R w w|R|R
+1234|IND|Independiente|liso|r w w|b|r
+1030|ARJ|Argentinos Juniors|liso|r w w|r|r
+11831|TIG|Tigre|faixaH|b r w|b|b
+7097|UNI|Unión|listras|r w b|b|r
+928|PLA|Platense|faixaH|w n k|n|w
+1286|NOB|Newell's|metade|r k w|k|k
+2417|BEL|Belgrano|liso|c k w|k|c
+1106|GLP|Gimnasia LP|faixaH|w B B|B|w
+2402|DYJ|Defensa y Justicia|liso|y g g|g|y
+1829|INS|Instituto|listras|r w k|k|r
+2063|HUR|Huracán|liso|w r r|w|w
+830|BAN|Banfield|listras|g w k|w|g
+25184|BAC|Barracas Central|listras|r w k|w|r
+12454|SAR|Sarmiento|liso|g w w|g|g
+14687|GMZ|Gimnasia Mendoza|listras|w k k|k|w
+14554|ATU|Atlético Tucumán|listras|s w k|w|s
+19775|RIE|Deportivo Riestra|liso|k w w|k|k
+12301|ALD|Aldosivi|listras|g y k|g|g
+31284|CCO|Central Córdoba|listras|k w w|k|k
+14602|ERC|Estudiantes RC|liso|s w B|w|s
+@SAU1|Liga Saudita|Arábia Saudita|1
+1114|HIL|Al-Hilal|liso|b w w|b|b
+18487|AHL|Al-Ahli|liso|g w w|w|g
+18544|NAS|Al-Nassr|liso|y b b|b|y
+26069|QAD|Al-Qadsiah|liso|r y y|r|r
+8023|ITT|Al-Ittihad|listras|y k k|k|y
+34911|NEO|Neom|liso|c w w|c|c
+9840|SHA|Al-Shabab|liso|w k o|k|w
+28844|TAA|Al-Taawoun|liso|y b b|b|y
+7732|ETT|Al-Ettifaq|liso|g r w|g|g
+27221|FAT|Al-Fateh|liso|b g w|b|b
+91427|KHO|Al-Kholood|liso|w g g|g|w
+50531|FAY|Al-Fayha|liso|o b w|b|o
+32328|NAJ|Al-Najma|liso|g w w|g|g
+31008|RIY|Al-Riyadh|listras|r k w|k|r
+50532|DAM|Damac|liso|r w w|r|r
+71665|OKH|Al-Okhdood|liso|b w w|w|b
+6070|KHA|Al-Khaleej|liso|y g g|g|y
+9131|HAZ|Al-Hazem|liso|b y w|b|b
+@USA1|MLS|Estados Unidos|1
+69261|MIA|Inter Miami|liso|m k k|m|m
+51828|LAF|Los Angeles FC|liso|k d d|k|k
+51772|CIN|Cincinnati|liso|B o w|B|B
+6321|VAN|Vancouver|faixaH|w B B|w|w
+40058|NYC|New York City|liso|s B B|B|s
+6643|RSL|Real Salt Lake|liso|R B y|B|R
+51663|ATL|Atlanta|listras|r k d|k|r
+1061|LAG|LA Galaxy|faixa|w B B|w|w
+114977|SDI|San Diego|liso|a c w|a|a
+45604|ORL|Orlando City|liso|p w d|p|p
+813|CLB|Columbus Crew|liso|y k k|k|y
+432|CHI|Chicago Fire|faixaH|r B w|r|r
+11141|TOR|Toronto|liso|r a w|r|r
+1247|COL|Colorado Rapids|liso|R s w|R|R
+4291|POR|Portland Timbers|liso|G y w|G|G
+72309|AUS|Austin|listras|k l w|k|k
+9636|SEA|Seattle Sounders|liso|l b b|b|l
+63966|NSH|Nashville|liso|y B B|B|y
+623|RBN|New York Red Bulls|liso|w r r|r|w
+8816|DAL|Dallas|aros|r B w|B|r
+78435|CLT|Charlotte|liso|c k w|c|c
+56089|MIN|Minnesota|liso|a c w|a|a
+626|NER|New England|liso|B r w|B|B
+25467|PHI|Philadelphia Union|triV|B d w|B|B
+4078|MTL|Montréal|listras|k b w|k|k
+4284|SKC|Sporting Kansas City|aros|s B w|B|s
+82686|STL|St. Louis City|liso|r B y|B|r
+9168|HOU|Houston Dynamo|liso|o k k|o|o
+218|SJE|San Jose|liso|k b w|k|k
+2440|DCU|D.C. United|liso|k r w|k|k
+@EUR|Clubes da Europa|Europa|0
+610|AJA|Ajax|triV|w r k|w|w
+383|PSV|PSV|listras|r w k|k|r
+234|FEY|Feyenoord|metade|r w k|k|k
+2282|CLB|Club Brugge|listras|b k w|k|b
+141|GAL|Galatasaray|metade|R y w|r|R
+36|FEN|Fenerbahçe|listras|y B w|w|B
+371|CEL|Celtic|aros|g w k|w|w
+114|BES|Besiktas|liso|w k k|k|w
+449|TRA|Trabzonspor|listras|R s w|R|R
+2441|AEK|AEK Atenas|liso|y k k|k|y
+409|SAL|Red Bull Salzburg|liso|w r r|r|w
+190|KOB|Copenhague|liso|w b b|w|w
+683|OLY|Olympiacos|listras|r w b|r|r
+62|SLP|Slavia Praga|metade|r w k|w|r
+419|DZG|Dinamo Zagreb|liso|b w w|b|b
+159|EST|Estrela Vermelha|listras|r w k|r|r
+660|SHK|Shakhtar|listras|o k k|k|o
+452|YBO|Young Boys|liso|y k k|k|y
+@SUL|Clubes da América do Sul|América do Sul|0
+x30|PEN|Peñarol|listras|y k w|k|k
+x31|NAC|Nacional|liso|w b r|b|w
+x32|OLI|Olimpia|faixaH|w k k|k|w
+x33|CCP|Cerro Porteño|listras|b r w|b|b
+x34|LIB|Libertad|listras|k w w|k|k
+x35|COL|Colo-Colo|liso|w k k|k|w
+x36|UCH|Univ. de Chile|liso|B r w|B|B
+x37|LDU|LDU Quito|liso|w B r|w|w
+x38|IDV|Indep. del Valle|liso|k b w|k|k
+x39|BSC|Barcelona SC|liso|y k k|k|y
+x40|BOL|Bolívar|liso|s w B|s|s
+x41|STR|The Strongest|listras|y k k|k|y
+x42|UNI|Universitario|liso|w R R|w|w
+x43|ALI|Alianza Lima|listras|B w w|B|B
+8172|ATN|Atlético Nacional|listras|g w k|w|g
+2350|MIL|Millonarios|liso|b w w|w|b
+11854|JUN|Junior|listras|r w b|b|r
+2352|AME|América de Cali|liso|r w w|r|r

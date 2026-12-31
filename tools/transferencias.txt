@@ -1,0 +1,162 @@
+# jogador;origem (trecho do nome);destino (id do clube no jogo, - = fora do jogo). Fontes: Flashscore, The Go-Ahead Goal, FootballTransfers, TNT Sports, Football365
+Enzo Fernández;Chelsea;281
+Bradley Barcola;Paris;31
+Morgan Rogers;Aston Villa;631
+Elliot Anderson;Nottingham;281
+Yan Diomande;Leipzig;418
+Sandro Tonali;Newcastle;148
+Ayyoub Bouaddi;LOSC;281
+Mateus Fernandes;West Ham;148
+Bruno Guimarães;Newcastle;11
+Savinho;Manchester City;148
+Dwight McNeil;Everton;873
+Brennan Johnson;Crystal;29
+Jérémy Jacquet;Rennais;31
+Piero Hincapié;;11
+Rasmus Højlund;;6195
+Donyell Malen;;12
+David Alaba;Real Madrid;410
+Yves Bissouma;Tottenham;610
+Julian Brandt;Borussia Dortmund;610
+Dani Ceballos;Real Madrid;150
+Leon Goretzka;Bayern;405
+Ibrahima Konaté;Liverpool;418
+Andrew Robertson;Liverpool;148
+Mohamed Salah;Liverpool;449
+Bernardo Silva;Manchester City;418
+John Stones;Manchester City;46
+Takehiro Tomiyasu;;873
+Adama Traoré;;897
+Dusan Vlahovic;Juventus;114
+Fabinho;Ittihad;449
+Franck Kessié;Ahli;800
+Robert Lewandowski;Barcelona;432
+Alexis Sánchez;Sevilla;4078
+Honest Ahanor;Atalanta;873
+Ronald Araujo;Barcelona;31
+Leonardo Balerdi;Marseille;12
+Kevin Danso;Tottenham;289
+Jonathan David;Juventus;13
+Promise David;Union;1237
+Boulaye Dia;Lazio;273
+Michele Di Gregorio;Juventus;989
+Claudio Echeverri;;294
+Harvey Elliott;;1049
+Youssouf Fofana;Milan;368
+Andrés García;Aston Villa;3709
+Alejandro Garnacho;Chelsea;405
+Santiago Giménez;Milan;720
+Evann Guessand;;873
+Omari Hutchinson;;5
+Thilo Kehrer;Monaco;610
+Thomas Lemar;;1531
+Omar Marmoush;Manchester City;148
+Mykhaylo Mudryk;Chelsea;148
+Ethan Nwaneri;;16
+Loïs Openda;Juventus;1041
+Aaron Ramsdale;;762
+Jonathan Rowe;Bologna;800
+Robert Sánchez;Chelsea;1047
+Pape Matar Sarr;Tottenham;506
+Arthur Theate;Eintracht;1025
+Jean-Clair Todibo;West Ham;826
+Aaron Wan-Bissaka;West Ham;405
+Anthony Gordon;Newcastle;131
+Marc Cucurella;Chelsea;418
+Jan Paul van Hecke;Brighton;148
+Maxence Lacroix;Crystal;631
+Iliman Ndiaye;Everton;281
+Gabriel Jesus;Arsenal;131
+Ibrahim Mbaye;Paris;405
+Nick Woltemade;Newcastle;506
+Marc Guiu;Chelsea;23826
+Matias Fernandez-Pardo;LOSC;762
+Jack Grealish;;29
+Ben Chilwell;;873
+Gonçalo Ramos;Paris;5
+Diego Moreira;Strasbourg;5
+Gilberto;Bahia;679
+Julimar;Paranaense;-
+Bruninho;Paranaense;660
+Léo Duarte;;330
+Fred;Fenerbahce;330
+Kevin Castaño;River;330
+Thiago Borbas;Bragantino;330
+Junior Alonso;Mineiro;51663
+Iván Román;Mineiro;x35
+Patrick;Mineiro;8793
+Hulk;Mineiro;2462
+Alejo Véliz;;10010
+Santiago Ramos Mingo;Bahia;-
+Iago;Bahia;585
+Arthur Chaves;;537
+Danilo;Rangers;537
+Tiquinho Soares;;537
+Hakim Ziyech;;537
+Alexander Barboza;Botafogo;1023
+Bastos;Botafogo;10870
+Newton;Botafogo;585
+Santiago Rodríguez;Botafogo;813
+Matheus Nascimento;Botafogo;210
+Joaquín Correa;Botafogo;288
+Fabricio Bustos;River;776
+Gabriel Rojas;Racing;609
+Matías Viña;Flamengo;609
+Zé Lucas;;609
+Gabriel Pec;Galaxy;609
+Luciano Rodríguez;Neom;609
+Wesley;Nassr;609
+Matheus Cunha;Cruzeiro;6600
+Kauã Prates;Cruzeiro;16
+Kaiki;Cruzeiro;1047
+Japa;Cruzeiro;3876
+Walace;Cruzeiro;2125
+Christian;Cruzeiro;-
+Joaquín Freitas;River;614
+Anthony Valencia;;614
+Wallace Yan;Flamengo;8793
+Everton Cebolinha;Flamengo;221
+Everton;Flamengo;221
+Thiago Silva;;2462
+Facundo Bernal;Fluminense;150
+Danilo Barbosa;;210
+Filip Krovinovic;;210
+Jovane Cabral;;210
+Viery;Grêmio;430
+Arthur;Juventus;221
+Arthur Melo;;221
+Leonel Pérez;Grêmio;1444
+Miguel Monsalve;Grêmio;288
+Gabriel Mec;Grêmio;720
+Guillermo Maripán;Torino;6600
+Niclas Eliasson;;6600
+Antonio Sanabria;Cremonese;6600
+Alan Rodríguez;Internacional;1418
+Rafael Santos Borré;Internacional;209
+Bruno Tabata;Internacional;-
+Allan;Palmeiras;281
+Luighi;Palmeiras;40058
+Kaique;Palmeiras;336
+Pedro Henrique;Bragantino;7732
+Ignacio Laquintana;Bragantino;2125
+Zé Ivaldo;Santos;10997
+Antonio Galeano;Mira;10997
+Rodinei;Olympiakos;221
+Lima;Fluminense;221
+Philippe Coutinho;;221
+Adonis Frías;Santos;-
+Zé Rafael;Santos;2521
+Lautaro Díaz;Santos;609
+Robinho Júnior;Santos;252
+Pedro Lima;Wolverhampton;585
+Domingos Duarte;Getafe;585
+Victor Sá;;585
+Alan Franco;Paulo;-
+Gonzalo Tapia;Paulo;813
+Gabriel Pereira;Copenhagen;978
+Santiago Sosa;Racing;978
+Alan Lescano;Argentinos;978
+Facundo Colidio;River;978
+Bruno Duarte;Red Star;978
+Hugo Moura;Vasco;50531
+Matheus França;Vasco;873

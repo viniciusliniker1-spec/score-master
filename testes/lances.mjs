@@ -1,0 +1,5 @@
+import {Lance,TIPOS} from '../src/lance/sim.js';import {joga} from './dedo.mjs';
+const N=+process.argv[2]||80,DF=(process.argv[3]||'1').split(',').map(Number),tp=process.argv[4]?process.argv[4].split(','):TIPOS;const at=v=>({vel:v,fin:v,pas:v,dri:v,cur:v,frz:v,cab:v,fol:v,frc:v,des:v,gol:v});
+export const time=(v,n=8)=>Array.from({length:n},(_,i)=>({at:at(v),nome:'J'+i,heroi:i===1,alt:180,pe:i%4?'D':'E'}));
+if(process.argv[1].endsWith("lances.mjs"))for(const df of DF){let tot=0,g=0;for(const t of tp){const c={};let tt=0,tr=0,pa=0,er=0;for(let i=0;i<N;i++){const S=new Lance({semente:i*17+3,tipo:t,ataque:time(72),defesa:time(72),goleiro:{at:at(74)},forca:.55,dif:df});let R;try{R=joga(S,{semente:i});}catch(e){er++;if(er<2)console.log(t,i,e.stack.split('\n').slice(0,4).join('\n'));continue;}c[R.res.r]=(c[R.res.r]||0)+1;tt+=R.t;tr+=R.tracos;pa+=S.toques.filter(q=>q.k==='passe').length;}
+ tot+=N;g+=c.gol||0;console.log('d'+df,t.padEnd(11),'gol',(100*(c.gol||0)/N).toFixed(0).padStart(3)+'%','t',(tt/N).toFixed(1)+'s','traços',(tr/N).toFixed(1),'passes',(pa/N).toFixed(1),JSON.stringify(c));}console.log('== dif',df,'gols',(100*g/tot).toFixed(0)+'%');}

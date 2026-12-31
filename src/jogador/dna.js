@@ -1,0 +1,25 @@
+// Pessoas: sorteio de traços e aparência
+import {rng,clamp} from '../util.js';
+import {CORTES} from './cabelo.js';
+export const CABELOS=Object.keys(CORTES);
+export const COR_CABELO={preto:'#15110f',castanhoEscuro:'#2c1b12',castanho:'#4e3020',mel:'#7a5230',loiro:'#c09a5c',ruivo:'#8a3a1a',cobre:'#a85a28',grisalho:'#8d8a86',platina:'#e2dccd',azul:'#1f5fa8',rosa:'#c84f86',verde:'#1f8a62',vinho:'#6a1630'};
+export const OLHOS=['brown','brownlight','green','blue','grey','deepblue'];
+export const TRACOS={'cab.larg':'Largura do rosto','cab.alt':'Altura do rosto','cab.gordura':'Bochechas cheias','nariz.larg':'Largura do nariz','nariz.comp':'Comprimento do nariz','nariz.curva':'Curva do nariz','nariz.ponta':'Ponta do nariz','boca.larg':'Largura da boca','boca.sup':'Lábio superior','boca.inf':'Lábio inferior','queixo.larg':'Largura do queixo','queixo.prom':'Projeção do queixo','queixo.osso':'Mandíbula','macas':'Maçãs do rosto','olho.tam':'Tamanho dos olhos','olho.dist':'Distância dos olhos','olho.canto':'Canto dos olhos','olho.abre':'Abertura dos olhos','sobr.alt':'Altura da sobrancelha','sobr.ang':'Ângulo da sobrancelha','orelha':'Orelhas'};
+const EXTRA=['nariz.prof','nariz.narina','nariz.pontalarg','boca.alt','boca.canto','queixo.alt','queixo.mand','bochecha','olho.bolsa','testa.alt','testa.prof','orelha.aba','pescoco','ombros'];
+// mistura de tons por país: serve só para o conjunto parecer plausível
+const AF='NGA,GHA,CIV,SEN,CMR,MLI,COD,GUI,BFA,GAB,ANG,JAM,HAI,CPV,GAM,ZAM,ZIM,MOZ,GNB,TOG,BEN,COM,EQG,CUW,SUR'.split(','),AS='JPN,KOR,CHN,UZB'.split(','),NA='MAR,ALG,EGY,TUN,KSA,IRN,QAT,IRQ,JOR,TUR,ISR'.split(','),LA='ARG,URU,CHI,PAR,MEX,PER,BOL,VEN,ECU,COL,CRC,HON,PAN'.split(','),MX='FRA,ENG,NED,BEL,POR,USA,CAN,SUI,GER,RSA'.split(',');
+export function tipoDe(pais,r){if(AF.includes(pais))return'negro';if(AS.includes(pais))return'asiatico';if(NA.includes(pais))return r()<.75?'arabe':'pardo';if(['COL','ECU','VEN','PAN'].includes(pais))return r.peso({negro:35,pardo:45,branco:20});if(LA.includes(pais))return r.peso({branco:pais==='ARG'||pais==='URU'?80:35,pardo:55,negro:3});if(pais==='BRA')return r.peso({negro:30,pardo:42,branco:28});if(MX.includes(pais))return r.peso({negro:pais==='FRA'?48:30,pardo:14,branco:pais==='FRA'?34:56});return r.peso({branco:92,negro:5,pardo:3});}
+export function sortear(semente,o={}){
+ const r=rng(semente),sexo='m';
+ const tipo=o.tipo||tipoDe(o.pais||'BRA',r);let af=0,as=0,ca=0;
+ if(tipo==='negro'){af=r.faixa(.78,1);ca=1-af;}else if(tipo==='pardo'){af=r.faixa(.3,.62);as=r.faixa(0,.2);ca=1-af-as;}else if(tipo==='branco'){ca=r.faixa(.85,1);af=1-ca;}else if(tipo==='asiatico'){as=r.faixa(.8,1);ca=1-as;}else if(tipo==='arabe'){ca=r.faixa(.62,.82);as=r.faixa(.05,.12);af=1-ca-as;}else{as=r.faixa(.45,.6);af=r.faixa(.15,.3);ca=1-as-af;}
+ const rosto={};const g=(k,a)=>{const v=clamp(r.gauss()*a,-.95,.95);if(Math.abs(v)>.06)rosto[k]=+v.toFixed(2);};
+ for(const k in TRACOS)g(k,k.startsWith('nariz')?.36:k.startsWith('olho')?.26:.32);for(const k of EXTRA)g(k,.26);rosto['ombros']=clamp((rosto['ombros']||0)+.2,-1,1);
+ const fs=['oval','round','square','rectangular','triangular','invertedtriangular','diamond'];const forma={[r.de(fs)]:+r.faixa(.15,.6).toFixed(2)};
+ let cor;if(af>.6)cor=r.peso({preto:74,castanhoEscuro:22,platina:4});else if(as>.4)cor=r.peso({preto:84,castanhoEscuro:16});else if(ca>.8)cor=r.peso({castanhoEscuro:22,castanho:28,mel:16,loiro:16,ruivo:9,preto:7,platina:2});else cor=r.peso({preto:42,castanhoEscuro:40,castanho:14,platina:3});
+ const id=o.idade||24;let cab;if(af>.6)cab=r.peso({maquina:16,rente:20,degrade:4,afroCurto:18,cacheado:12,twists:9,trancas:9,afro:5,flat:5,raspado:6,moicano:2});else if(as>.4&&tipo==='asiatico')cab=r.peso({classico:24,lateral:20,topete:14,medio:16,degrade:18,rente:8});else if(tipo==='pardo')cab=r.peso({degrade:20,rente:18,maquina:9,cacheado:18,cachosCheios:6,topete:8,lateral:5,twists:5,trancas:4,moicano:3,afro:2,raspado:3});else if(tipo==='arabe')cab=r.peso({degrade:24,topete:16,classico:14,lateral:12,cacheado:12,rente:12,medio:4});else cab=r.peso({degrade:18,topete:16,lateral:17,classico:18,medio:8,rente:10,cachosCheios:6,maquina:4,cacheado:3});
+ let ent=clamp(r.gauss()*.18+.12+(id-26)/38,0,1);if(id>31&&r()<(id-29)/28)cab=r.de(['ralo','maquina','raspado','ralo']);
+ const olho=ca>.75?r.peso({brown:30,brownlight:24,green:16,blue:16,grey:8,deepblue:6}):ca>.4?r.peso({brown:55,brownlight:30,green:12,grey:3}):r.peso({brown:85,brownlight:15});
+ return{af:+af.toFixed(2),as:+as.toFixed(2),ca:+ca.toFixed(2),alt:o.alt||Math.round(180+r.gauss()*5),altura:+clamp(((o.alt||180)-180)/45,-.4,.4).toFixed(2),peso:+clamp(r.gauss()*.12-.18,-.5,.3).toFixed(2),musculo:+clamp(r.gauss()*.18+.52,.1,1).toFixed(2),rosto,forma,
+  tom:+clamp(r.gauss()*.28,-.8,.8).toFixed(2),cabelo:cab,corCabelo:cor,entradas:+ent.toFixed(2),lado:r()<.5?-1:1,olho,sobr:r.de([1,4,6,8]),barba:(o.idade||24)>20?+(r()<.55?r.faixa(.25,.95):r.faixa(0,.15)).toFixed(2):0,sardas:ca>.6&&r()<.3?+r.faixa(.3,.8).toFixed(2):0,semente:typeof semente==='number'?semente:0};
+}

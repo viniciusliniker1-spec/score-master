@@ -1,0 +1,13 @@
+// Céu assado (equiretangular) + sol, para os quatro momentos do dia
+import * as T from 'three';import {img} from '../jogador/pintura.js';
+export const HORAS={
+ manha:{nome:'Manhã',ceu:'manha',sol:[-.62,.52,.35],corSol:'#ffe3b8',int:3.3,amb:'#c4dcff',chao:'#5d7a3c',ambI:.62,env:.50,exp:.98,neb:'#d8dfe4',nebD:.0016,ref:0},
+ tarde:{nome:'Tarde',ceu:'tarde',sol:[.52,.78,.30],corSol:'#fff4e0',int:3.7,amb:'#c4dcff',chao:'#5d7a3c',ambI:.62,env:.52,exp:.94,neb:'#cfe0ee',nebD:.0014,ref:0},
+ poente:{nome:'Fim de tarde',ceu:'poente',sol:[.78,.42,-.30],corSol:'#ffb878',int:4.6,amb:'#c4b6ea',chao:'#6a663e',ambI:1.25,env:.9,exp:1.12,neb:'#e2a184',nebD:.0019,ref:.35},
+ noite:{nome:'Noite',ceu:'noite',sol:[-.38,.86,.30],corSol:'#eef4ff',int:3.3,amb:'#9fb6ff',chao:'#3c5a34',ambI:.75,env:.62,exp:1.06,neb:'#141c38',nebD:.0020,ref:1}};
+export async function carregarCeu(R,id,bo=0){const C=HORAS[id],im=await img('ceu_'+C.ceu);const t=new T.Texture(im);t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.minFilter=bo?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!bo;t.needsUpdate=true;const sol=new T.Vector3(...C.sol).normalize();
+ const fs='varying vec3 vD;uniform sampler2D m;uniform float bo,k;void main(){vec3 d=normalize(vD);vec2 u=vec2(atan(d.x,d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=pow(textureLod(m,u,bo).rgb,vec3(2.4))*6.*k;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
+ const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{m:{value:t},bo:{value:bo},k:{value:id==='noite'?.42:1}},vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:fs});
+ const g=new T.SphereGeometry(1,40,24),malha=new T.Mesh(g,m);malha.frustumCulled=false;malha.renderOrder=-10;const cena=new T.Scene(),c2=new T.Mesh(g,m.clone());c2.material.uniforms.m.value=t;c2.material.vertexShader='varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';c2.scale.setScalar(50);cena.add(c2);
+ const ch=new T.Mesh(new T.CircleGeometry(60,24),new T.MeshBasicMaterial({color:C.chao}));ch.rotation.x=-Math.PI/2;ch.position.y=-1.5;cena.add(ch);if(C.ref){for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const l=new T.Mesh(new T.PlaneGeometry(9,4),new T.MeshBasicMaterial({color:new T.Color(6*C.ref,6.4*C.ref,7*C.ref),side:T.DoubleSide}));l.position.set(x*24,15,z*24);l.lookAt(0,0,0);cena.add(l);}}
+ const pm=new T.PMREMGenerator(R),env=pm.fromScene(cena,0,.1,100).texture;pm.dispose();c2.material.dispose();return{C,malha,env,sol,descartar(){t.dispose();env.dispose();m.dispose();g.dispose();}};}
