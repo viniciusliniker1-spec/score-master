@@ -24,6 +24,7 @@ A barra embaixo é o foco: enquanto ela dura, o tempo corre devagar. Os botões 
 ## O que tem
 
 - **Carreira de 24 temporadas:** liga com tabela completa, copa nacional, Libertadores ou Liga dos Campeões, seleção, Copa do Mundo e torneios continentais. Propostas, contratos, evolução de 9 atributos, energia, confiança do técnico, equipe pessoal, prêmios e legado para a geração seguinte.
+- **Trilha da temporada:** cada jogo do ano é um ponto do caminho, com a cor e a taça da competição, o resultado e as estrelas dos lances que você jogou. A competição e a fase aparecem também antes do jogo, no placar, nas placas do estádio e na tela de título.
 - **268 clubes de 11 ligas e mais de 6 mil jogadores reais**, com o retrato de meados de 2026 e as transferências conhecidas até dezembro. O mundo envelhece: craques se aposentam e surgem novos.
 - **9 tipos de lance:** criação, ponta, contra-ataque, cara a cara, falta, pênalti, escanteio, sobra e saída longa. A defesa, o goleiro e os companheiros reagem ao que você faz; nada é roteirizado.
 - **Amistoso, 15 desafios com estrelas e treino livre.**

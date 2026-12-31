@@ -1,0 +1,54 @@
+// Mechas: fitas de cabelo com fios pintados, plantadas no couro cabeludo e penteadas por corte. Dão o volume e a silhueta;
+// a base curta continua em camadas (cabelo.js).
+import * as T from 'three';import {clamp,rng} from '../util.js';
+const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t);},lerp=(a,b,t)=>a+(b-a)*t;
+// p: {f ângulo a partir da frente (graus), a altura 0..1, x lateral, z frente+, lado, sd distância da linha}
+// n quantidade, m comprimento (m), alto elevação (m), d direção penteada, w largura (m), col colunas da textura, cacho {r,v}, jit desalinho
+export const PENTEADOS={
+ degrade:{n:560,onde:p=>sm(.36,.56,p.a),m:p=>.026,alto:p=>.011+.010*sm(.5,.9,p.a),d:p=>[p.lado*.30-p.x*.1,.05,.9],w:.0125,col:[0,1,2,3],jit:.55,seg:3},
+ topete:{n:560,onde:p=>sm(.36,.58,p.a),m:p=>.052-.022*sm(40,130,p.f),alto:p=>.040-.026*sm(25,110,p.f),d:p=>[p.x*.35+p.lado*.12,.12,-1],w:.0135,col:[0,1,2],jit:.16,seg:4},
+ lateral:{n:600,onde:p=>sm(.20,.42,p.a),m:p=>p.a>.5?.060:.034,alto:p=>p.a>.5?.017:.006,d:p=>p.a>.42||p.x*p.lado<0&&p.a>.3?[p.lado*.95,-.10,p.f<70?.30:-.35]:[p.x*.2,-.75,-.55],w:.0135,col:[0,1,2],jit:.14,seg:4},
+ classico:{n:600,onde:p=>sm(.10,.30,p.a),m:p=>.036,alto:p=>.010+.006*sm(.4,.9,p.a),d:p=>[p.x*.45+p.lado*.25,-.55*(1-p.a),p.f<95?.8:-.5],w:.0125,col:[0,1,2,3],jit:.24,seg:3},
+ medio:{n:720,onde:p=>sm(0,.16,p.a),m:p=>.074,alto:p=>.013+.010*sm(.4,.9,p.a),d:p=>[p.x*1.0+Math.sign(p.x||1)*.25,-.95*(1-p.a*.8),p.f<60?-.15:-.75],w:.0150,col:[4,5,0],jit:.22,seg:5},
+ cacheado:{n:330,onde:p=>sm(.34,.54,p.a),m:p=>.036,alto:p=>.030,d:p=>[p.x*.55,.1,p.f<85?.55:-.35],w:.0085,col:[0,1],cacho:{r:.0058,v:2.1},jit:.7,seg:11},
+ cachosCheios:{n:460,onde:p=>sm(.02,.22,p.a),m:p=>.050,alto:p=>.036,d:p=>[p.x*.9,-.35*(1-p.a),p.f<80?.40:-.45],w:.0095,col:[0,1],cacho:{r:.0068,v:2.4},jit:.6,seg:12},
+ afro:{n:1150,onde:p=>sm(-.02,.2,p.a)*sm(-.1,.7,p.sd),m:p=>.010,alto:p=>.012+.040*sm(.0,.85,p.a),d:p=>[p.x*.2,.05,.1],w:.024,col:[6],jit:3,seg:3,frouxo:1},
+ flat:{n:900,onde:p=>sm(.40,.52,p.a),m:p=>.004,alto:p=>clamp((1.30-p.a*.98)*.112,.026,.070),d:p=>[0,.3,0],w:.019,col:[6],jit:.5,seg:3,frouxo:1},
+ moicano:{n:380,onde:p=>sm(.34,.16,Math.abs(p.x))*sm(.25,.5,p.a+(p.f>120?.35:0)),m:p=>.034,alto:p=>.036,d:p=>[-p.x*.4,.2,-.75],w:.0125,col:[0,1,2],jit:.22,seg:4},
+ twists:{n:150,onde:p=>sm(.20,.42,p.a),m:p=>.036,alto:p=>.028,d:p=>[p.x*.75,-.15,p.f<85?.65:-.45],w:.0085,col:[7],jit:.45,seg:5,rolo:1},
+ trancas:{linhas:9,col:[7]},
+ ralo:{n:320,onde:p=>sm(.12,.35,p.a)*(p.a>.55?sm(2.2,4.2,p.sd-2.2*(p.f<60?1:0)):1),m:p=>.024,alto:p=>.007,d:p=>[p.x*.3,-.35,-.6],w:.0115,col:[3,2],jit:.2,seg:3}};
+const BARBA={n:760,m:p=>.0105,alto:p=>.0030,w:.0070,col:[3,2,1],jit:.55,seg:2};
+const ruido=(x,y,z,s)=>Math.sin(x*61+s)*Math.cos(z*53+s*1.7)*.6+Math.sin(y*47+x*39+s*2.3)*.4;
+// campo: dados por vértice da cabeça vindos de cabelo.js -> {p:[...], ba, P, N, I, cy, cz}
+export function geometriaMechas(G,corte,nivel,o,campo){const C=PENTEADOS[corte],P=G.attributes.position.array,N=G.attributes.normal.array,I=G.index.array,r=rng((o.semente||1)+909),pos=[],nor=[],uv=[],tg=[],inf=[],ix=[],de=[];const {q,ba,cy,cz}=campo;const s0=(o.semente||1)%97;
+ const fator=[1,.42,0][nivel];if(!fator)return null;const larg=nivel?1.75:1;
+ const planta=(E,peso,barba)=>{const ac=[],ts=[];let tot=0;for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2],w=(peso(a)+peso(b)+peso(c))/3;if(w<.04)continue;const ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],vx=P[c*3]-P[a*3],vy=P[c*3+1]-P[a*3+1],vz=P[c*3+2]-P[a*3+2];tot+=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)*w;ac.push(tot);ts.push(i);}if(!ts.length)return;
+  const n=Math.round(E.n*fator*(barba?.4+.6*o.barba:1)),seg=nivel?Math.min(E.seg,E.cacho?7:2):E.seg;
+  for(let k=0;k<n;k++){const alvo=(k+r())/n*tot;let lo=0,hi=ac.length-1;while(lo<hi){const m=lo+hi>>1;ac[m]<alvo?lo=m+1:hi=m;}const t=ts[lo];let u=r(),v=r();if(u+v>1){u=1-u;v=1-v;}const a=I[t],b=I[t+1],c=I[t+2],w=1-u-v,mi=(A,s,e,z=1)=>(A[a*s+e]*w+A[b*s+e]*u+A[c*s+e]*v)*z;
+   const X=mi(P,3,0),Y=mi(P,3,1),Z=mi(P,3,2);let nx=mi(N,4,0),ny=mi(N,4,1),nz=mi(N,4,2),l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const A=q[a],B=q[b],D=q[c],p={};for(const e of['f','a','x','z','sd'])p[e]=A[e]*w+B[e]*u+D[e]*v;p.lado=o.lado||1;
+   // direção penteada, tangente à cabeça, com desalinho em mechas
+   let [dx,dy,dz]=barba?[p.x*.25,-1,.30]:E.d(p);const dn=dx*nx+dy*ny+dz*nz;dx-=nx*dn;dy-=ny*dn;dz-=nz*dn;l=Math.hypot(dx,dy,dz);if(l<1e-3){dx=1;dy=0;dz=0;l=1;}dx/=l;dy/=l;dz/=l;let bx=ny*dz-nz*dy,by=nz*dx-nx*dz,bz=nx*dy-ny*dx;const gi=E.jit*(ruido(X*.55,Y*.55,Z*.55,s0)*1.1+(r()-.5)*.7),cg=Math.cos(gi),sg=Math.sin(gi);const tx=dx*cg+bx*sg,ty=dy*cg+by*sg,tz=dz*cg+bz*sg;bx=ny*tz-nz*ty;by=nz*tx-nx*tz;bz=nx*ty-ny*tx;
+   const M=E.m(p)*(.72+.5*r()),H=E.alto(p)*(E.frouxo?.55+.5*Math.sqrt(r()):.70+.42*r()),W=E.w*larg*(.75+.5*r()),rol=(r()-.5)*(E.frouxo?6.2:E.cacho?6.2:1.15),cr=Math.cos(rol),sr=Math.sin(rol),col=E.col[Math.floor(r()*E.col.length)],u0=col/8+.006,u1=(col+1)/8-.006,tom=.84+.30*r(),fun=k/n,o0=pos.length/3,fa=r()*6.28,seno=r()<.5?-1:1;let qx,qy,qz;
+   const no=(s)=>{const L=M*s,h=E.frouxo?H*s:H*(1-(1-s)**2.4),cu=L*L/(2*.098)*.92;let x=X+tx*L+nx*(h-cu),y=Y+ty*L+ny*(h-cu),z=Z+tz*L+nz*(h-cu);if(E.cacho){const R=E.cacho.r*Math.min(1,s*3.2)*(1-.25*s),an=fa+seno*s*E.cacho.v*6.283;x+=(bx*Math.cos(an)+nx*Math.sin(an))*R;y+=(by*Math.cos(an)+ny*Math.sin(an))*R;z+=(bz*Math.cos(an)+nz*Math.sin(an))*R;}return[x,y,z];};
+   for(let i=0;i<=seg;i++){const s=i/seg,c0=no(s),c1=no(Math.min(1,s+.04)),c2=no(Math.max(0,s-.04));let ax=c1[0]-c2[0],ay=c1[1]-c2[1],az=c1[2]-c2[2];l=Math.hypot(ax,ay,az)||1;ax/=l;ay/=l;az/=l;// lado da fita
+    let ex,ey,ez;if(E.frouxo){ex=bx*cr+tx*sr;ey=by*cr+ty*sr;ez=bz*cr+tz*sr;}else{ex=bx*cr+nx*sr;ey=by*cr+ny*sr;ez=bz*cr+nz*sr;}const da=ex*ax+ey*ay+ez*az;ex-=ax*da;ey-=ay*da;ez-=az*da;l=Math.hypot(ex,ey,ez)||1;const wd=W*.5*(E.rolo?1-.35*s:E.cacho?1:1-.42*s*s);ex*=wd/l;ey*=wd/l;ez*=wd/l;
+    let mx=c0[0],my=c0[1]-cy,mz=c0[2]-cz;l=Math.hypot(mx,my,mz)||1;mx=mx/l*.62+nx*.38;my=my/l*.62+ny*.38;mz=mz/l*.62+nz*.38;for(const S of[-1,1]){pos.push(c0[0]+ex*S,c0[1]+ey*S,c0[2]+ez*S);const k1=.34*S/wd;let a1=mx+ex*k1,a2=my+ey*k1,a3=mz+ez*k1;l=Math.hypot(a1,a2,a3)||1;nor.push(a1/l*127,a2/l*127,a3/l*127,0);uv.push(S<0?u0:u1,s*.985);tg.push(ax*127,ay*127,az*127,0);inf.push(s,tom,barba?1:0);de.push(a);}
+    if(i<seg){const e=o0+i*2;ix.push(e,e+2,e+1,e+1,e+2,e+3);}}}};
+ if(C?.n)planta(C,i=>C.onde(q[i])*(q[i].sd>.02?1:0),0);
+ if(C?.linhas){/* tranças rentes: cordões da testa à nuca, seguindo a cabeça */const alt=[];for(let i=0;i<q.length;i++)if(q[i].sd>.05)alt.push(i);const acha=(x,an)=>{/* ponto da cabeça no plano lateral x e ângulo an */const D=[0,Math.cos(an),Math.sin(an)];let m=-1,md=9;for(const i of alt){const a=P[i*3]-x,b=P[i*3+1]-cy,c=P[i*3+2]-cz,t=b*D[1]+c*D[2];if(t<.02)continue;const d=Math.hypot(a,b-D[1]*t,c-D[2]*t);if(d<md){md=d;m=i;}}return md<.011?m:-1;};
+  for(let k=0;k<C.linhas;k++){const x=(k-(C.linhas-1)/2)*.0158,pts=[];for(let j=0;j<=26;j++){const an=lerp(1.12,-2.05,j/26),i=acha(x,an);if(i>=0&&(!pts.length||pts.at(-1)!==i))pts.push(i);}if(pts.length<5)continue;const cur=new T.CatmullRomCurve3(pts.map(i=>new T.Vector3(P[i*3]*.35+x*.65*(Math.abs(P[i*3])>.02?1:1),P[i*3+1],P[i*3+2]).addScaledVector(new T.Vector3(N[i*4],N[i*4+1],N[i*4+2]).divideScalar(127),.0028))),L=cur.getLength(),n=nivel?14:34,o0=pos.length/3;for(let i=0;i<=n;i++){const s=i/n,c=cur.getPoint(s),t=cur.getTangent(s),nn=new T.Vector3(c.x,c.y-cy,c.z-cz).normalize(),b=new T.Vector3().crossVectors(t,nn).normalize();const base=pts[Math.min(pts.length-1,Math.round(s*(pts.length-1)))];for(const S of[-1,0,1]){const h=S?-.0016:.0042,w=S*.0062;pos.push(c.x+b.x*w+nn.x*h,c.y+b.y*w+nn.y*h,c.z+b.z*w+nn.z*h);const m=nn.clone().addScaledVector(b,S*.9).normalize();nor.push(m.x*127,m.y*127,m.z*127,0);uv.push((7+.02+(S+1)/2*.96)/8,(s*L/.075)%1*0+s*L/.080);tg.push(t.x*127,t.y*127,t.z*127,0);inf.push(.75,1,0);de.push(base);}if(i<n){const e=o0+i*3;ix.push(e,e+3,e+1,e+1,e+3,e+4,e+1,e+4,e+2,e+2,e+4,e+5);}}}}
+ if((o.barba||0)>.55)planta(BARBA,i=>q[i].sd<.4?sm(.26,.70,ba[i]):0,1);
+ if(!ix.length)return null;const nv=de.length,X=new T.BufferGeometry();X.setAttribute('position',new T.BufferAttribute(new Float32Array(pos),3));X.setAttribute('normal',new T.BufferAttribute(new Int8Array(nor),4,true));X.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));X.setAttribute('tg',new T.BufferAttribute(new Int8Array(tg),4,true));X.setAttribute('inf',new T.BufferAttribute(new Float32Array(inf),3));
+ const SI=G.attributes.skinIndex.array,SW=G.attributes.skinWeight.array,si=new Uint8Array(nv*4),sw=new Uint8Array(nv*4);for(let i=0;i<nv;i++)for(let t=0;t<4;t++){si[i*4+t]=SI[de[i]*4+t];sw[i*4+t]=SW[de[i]*4+t];}X.setAttribute('skinIndex',new T.BufferAttribute(si,4));X.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));X.setIndex(new T.BufferAttribute(nv>65535?new Uint32Array(ix):new Uint16Array(ix),1));
+ const MO=(G.morphAttributes.position||[]).map(m=>m.array);if(MO.length){X.morphAttributes.position=MO.map(M=>{const a=new Float32Array(nv*3);for(let i=0;i<nv;i++)for(let t=0;t<3;t++)a[i*3+t]=M[de[i]*3+t];return new T.BufferAttribute(a,3);});X.morphTargetsRelative=true;}
+ X.boundingSphere=new T.Sphere(new T.Vector3(),2.2);return X;}
+export function matMechas(map,cor){const m=new T.MeshStandardMaterial({map,color:cor,roughness:.62,metalness:0,envMapIntensity:.45,side:T.DoubleSide,alphaTest:.42,alphaToCoverage:true});
+ m.onBeforeCompile=s=>{s.vertexShader='attribute vec3 tg;attribute vec3 inf;varying vec3 vT,vI;\n'+s.vertexShader.replace('#include <skinnormal_vertex>','#include <skinnormal_vertex>\nvec3 tgo=tg;\n#ifdef USE_SKINNING\ntgo=vec4(skinMatrix*vec4(tgo,0.)).xyz;\n#endif\nvT=(modelViewMatrix*vec4(tgo,0.)).xyz;vI=inf;');
+  s.fragmentShader='varying vec3 vT,vI;float hB,hT;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec4 hx=texture2D(map,vMapUv);vec2 fw=fwidth(vMapUv*vec2(1024.,512.));float ml=max(0.,log2(max(fw.x,fw.y*.5)));diffuseColor.a*=clamp(hx.a*(1.+ml*.42),0.,1.);hB=hx.r;hT=hx.g;
+ float raiz=mix(.34,1.,smoothstep(.0,.55,vI.x));raiz=mix(raiz,1.,vI.z*.6);diffuseColor.rgb*=(.50+.95*hB)*(.84+.32*hT)*raiz*vI.y;`)
+   .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ #if NUM_DIR_LIGHTS>0
+ {vec3 L=directionalLights[0].direction,V=normalize(vViewPosition),Tg=normalize(vT)+normal*((hT-.5)*.35-.10);Tg=normalize(Tg);vec3 Hv=normalize(L+V);float th=dot(Tg,Hv),sn=sqrt(max(0.,1.-th*th)),ate=smoothstep(-.35,.5,dot(normal,L));vec3 lc=directionalLights[0].color;reflectedLight.directSpecular*=.25;reflectedLight.directSpecular+=lc*ate*raiz*(pow(sn,95.)*.055+pow(sn,22.)*.13*diffuseColor.rgb*3.)*(.35+.9*hB);}
+ #endif`);};m.customProgramCacheKey=()=>'mechas';return m;}

@@ -35,6 +35,8 @@ export function formar(w){ // devolve posições da base em metros (origem = qua
  const [hx,hy,hz]=J[0];for(let i=0;i<n;i+=3){P[i]-=hx;P[i+1]-=hy;P[i+2]-=hz;}for(const j of J){j[0]-=hx;j[1]-=hy;j[2]-=hz;}
  return{P,J};
 }
+// a parte da meia que fica dentro da chuteira não é desenhada: com o pé dobrado ela furava o couro
+function dentro(P){const A=['peE','peD'].map(n=>{const l=M.juntas[OSSO[n]];let x=0,y=0,z=0;for(const v of l){x+=P[v*3];y+=P[v*3+1];z+=P[v*3+2];}return[x/l.length,y/l.length,z/l.length];});return(p,i)=>{const x=p[i*3],a=x<0===A[0][0]<0?A[0]:A[1];return p[i*3+2]-a[2]>.072||p[i*3+1]-a[1]<-.024;};}
 export function geometria(P,nomes,lod,esc=1,morfos){
  const ps=nomes.map(n=>M.P[n]).filter(p=>p&&p.l[lod].length);let nv=0,ni=0;
  const maps=ps.map(p=>{const L=p.l[lod],mp=new Int32Array(p.nr).fill(-1);let c=0;for(let i=0;i<L.length;i++)if(mp[L[i]]<0)mp[L[i]]=c++;const o=nv;nv+=c;ni+=L.length;return{mp,c,o};});
@@ -47,8 +49,8 @@ export function geometria(P,nomes,lod,esc=1,morfos){
   for(let i=0;i<p.nr;i++){const j=mp[i];if(j<0)continue;const g=o+j,v=r[i];const l=Math.hypot(N[v*3],N[v*3+1],N[v*3+2])||1;for(let k=0;k<3;k++){pos[g*3+k]=W[v*3+k];nor[g*4+k]=Math.round(N[v*3+k]/l*127);}
    uv[g*2]=p.u[i*2]/16384;uv[g*2+1]=p.u[i*2+1]/16384;for(let k=0;k<4;k++){si[g*4+k]=p.s[v*4+k];sw[g*4+k]=p.k[v*4+k];}
    mt.forEach((m,mi)=>{const n3=M.ix[morfos[mi]]*M.nB*3;const w0=p.w[v*2]/16384,w1=p.w[v*2+1]/16384,w2=1-w0-w1;for(let k=0;k<3;k++)m[g*3+k]=(M.mo[n3+p.i[v*3]*3+k]*w0+M.mo[n3+p.i[v*3+1]*3+k]*w1+M.mo[n3+p.i[v*3+2]*3+k]*w2)*q;});}
-  const L=p.l[lod];for(let i=0;i<L.length;i++)ix[io++]=mp[L[i]]+o;});
- const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,4,true));G.setAttribute('uv',new T.BufferAttribute(uv,2));G.setAttribute('skinIndex',new T.BufferAttribute(si,4));G.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));G.setIndex(new T.BufferAttribute(ix,1));
+  const L=p.l[lod],pe=p===M.P.tornozelo||p===M.P.meia?dentro(P):null;for(let i=0;i<L.length;i+=3){const a=mp[L[i]]+o,b=mp[L[i+1]]+o,d=mp[L[i+2]]+o;if(pe&&pe(pos,a)&&pe(pos,b)&&pe(pos,d))continue;ix[io++]=a;ix[io++]=b;ix[io++]=d;}});
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(pos,3));G.setAttribute('normal',new T.BufferAttribute(nor,4,true));G.setAttribute('uv',new T.BufferAttribute(uv,2));G.setAttribute('skinIndex',new T.BufferAttribute(si,4));G.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));G.setIndex(new T.BufferAttribute(io<ni?ix.slice(0,io):ix,1));
  if(mt.length){G.morphAttributes.position=mt.map(m=>new T.BufferAttribute(m,3));G.morphTargetsRelative=true;}
  G.boundingSphere=new T.Sphere(new T.Vector3(),2.2);return G;
 }

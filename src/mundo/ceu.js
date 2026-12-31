@@ -3,7 +3,7 @@ import * as T from 'three';import {img} from '../jogador/pintura.js';
 export const HORAS={
  manha:{nome:'Manhã',ceu:'manha',sol:[-.62,.52,.35],corSol:'#ffe3b8',int:3.3,amb:'#c4dcff',chao:'#5d7a3c',ambI:.62,env:.50,exp:.98,neb:'#d8dfe4',nebD:.0016,ref:0},
  tarde:{nome:'Tarde',ceu:'tarde',sol:[.52,.78,.30],corSol:'#fff4e0',int:3.7,amb:'#c4dcff',chao:'#5d7a3c',ambI:.62,env:.52,exp:.94,neb:'#cfe0ee',nebD:.0014,ref:0},
- poente:{nome:'Fim de tarde',ceu:'poente',sol:[.78,.42,-.30],corSol:'#ffb878',int:4.6,amb:'#c4b6ea',chao:'#6a663e',ambI:1.25,env:.9,exp:1.12,neb:'#e2a184',nebD:.0019,ref:.35},
+ poente:{nome:'Fim de tarde',ceu:'poente',sol:[.78,.42,-.30],corSol:'#ffd2a0',int:4.5,amb:'#c2c4ec',chao:'#5f7440',ambI:1.25,env:.86,exp:1.14,neb:'#e2a184',nebD:.0019,ref:.35},
  noite:{nome:'Noite',ceu:'noite',sol:[-.38,.86,.30],corSol:'#eef4ff',int:3.3,amb:'#9fb6ff',chao:'#3c5a34',ambI:.75,env:.62,exp:1.06,neb:'#141c38',nebD:.0020,ref:1}};
 export async function carregarCeu(R,id,bo=0){const C=HORAS[id],im=await img('ceu_'+C.ceu);const t=new T.Texture(im);t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.minFilter=bo?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!bo;t.needsUpdate=true;const sol=new T.Vector3(...C.sol).normalize();
  const fs='varying vec3 vD;uniform sampler2D m;uniform float bo,k;void main(){vec3 d=normalize(vD);vec2 u=vec2(atan(d.x,d.z)*.15915494+.5,asin(clamp(d.y,-1.,1.))*.31830989+.5);vec3 c=pow(textureLod(m,u,bo).rgb,vec3(2.4))*6.*k;gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';

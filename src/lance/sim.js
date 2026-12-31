@@ -4,7 +4,7 @@ import {clamp,lerp,rng} from '../util.js';
 import {GOL,GX,GY,R,nova,vel,integra,mirar,efeito,meta} from './fisica.js';
 const H=Math.hypot,PI=Math.PI,AR=16.5,LAT=34;
 const dseg=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1e-6,u=clamp(((px-ax)*dx+(pz-az)*dz)/l);return[H(px-ax-dx*u,pz-az-dz*u),u];};
-export const CLIPES={passe:.24,chute:.27,cabeca:.24,voleio:.24};
+export const CLIPES={passe:.24,chute:.27,cabeca:.24,voleio:.24},CORRIDA=1.0; // CORRIDA: do primeiro passo ao toque na bola parada
 export class Lance{
  // o: {semente,tipo,ataque:[{at,nome,heroi}],defesa:[{at}],goleiro:{at},forca:0..1 (nível do adversário),dif:0..3}
  constructor(o){this.o=o;this.r=rng(o.semente>>>0||1);this.t=0;this.ev=[];this.est='decide';this.esc=.1;this.J=[];this.b=nova();this.toques=[];this.res=null;this.dribles=0;this.mult=1;this.nd=clamp(o.forca??.5);this.df=o.dif??1;this.tFim=0;this.falta=0;this.preso=null;montar(this,o.tipo);this.focoMax=this.calcFoco();this.foco=this.focoMax;this.quem=this.dono;for(let i=0;i<8;i++)this.pensa(0,true);for(const j of this.J){j.yaw=j.eq?Math.atan2(this.b.x-j.x,this.b.z-j.z):Math.atan2(-j.x*.4,GOL-j.z);}
@@ -15,16 +15,16 @@ export class Lance{
  get port(){return this.dono!=null?this.J[this.dono]:null;}
  linha(){const d=this.J.filter(j=>j.eq===1&&!j.fora).map(j=>j.z).sort((a,b)=>a-b);return Math.min(d[1]??GOL,this.b.z,0);}
  impedido(j){return j.z<this.linha()-.5&&!this.semImp;}
- prende(j,k=1){const d=.42,x=j.x+Math.sin(j.yaw)*d+Math.cos(j.yaw)*.10,z=j.z+Math.cos(j.yaw)*d-Math.sin(j.yaw)*.10;const b=this.b;b.x=lerp(b.x,x,k);b.z=lerp(b.z,z,k);b.y=lerp(b.y,R,k);b.vx=j.vx;b.vz=j.vz;b.vy=0;b.s=0;b.rede=0;b.bt=0;}
+ prende(j,k=1){const d=.42,l=j.ref?.pe==='E'?.12:-.12,x=j.x+Math.sin(j.yaw)*d+Math.cos(j.yaw)*l,z=j.z+Math.cos(j.yaw)*d-Math.sin(j.yaw)*l;const b=this.b;b.x=lerp(b.x,x,k);b.z=lerp(b.z,z,k);b.y=lerp(b.y,R,k);b.vx=j.vx;b.vz=j.vz;b.vy=0;b.s=0;b.rede=0;b.bt=0;}
  // ---------- comandos do dedo ----------
  podeAgir(){return !this.res&&(this.est==='decide'||this.est==='conduz')&&!this.cmd;}
  chutar(c){if(!this.podeAgir())return false;this.cmd={k:'chute',...c};this.arma();return true;}
  passar(c){if(!this.podeAgir())return false;this.cmd={k:'passe',...c};this.arma();return true;}
  conduzir(pts){if(!this.podeAgir()||this.parada||this.cheg)return false;const p=this.port;this.cam=pts.map(q=>({x:q.x,z:q.z}));this.camI=0;this.est='conduz';this.dribles++;this.tCon=0;this.e('conduz',{j:p.id});return true;}
  pedir(id){const j=this.J[id];if(!j||j.eq||id===this.dono||this.parada==='penalti')return false;const L=this.linha();j.rota=[{x:clamp(j.x*.72+(j.x>0?1.5:-1.5),-26,26),z:Math.max(GOL+5.5,Math.min(j.z,L)-9)}];j.pediu=1;this.e('pedido',{j:id});return true;}
- arma(){const p=this.port,c=this.cmd;if(this.cheg){c.primeira=true;return;}const cab=false;c.n=c.k==='chute'?'chute':'passe';c.wu=this.parada?.62:CLIPES[c.n];c.t=0;this.est='gesto';if(!this.parada){const T=this.alvoDe(c);c.yaw=Math.atan2(T.x-p.x,T.z-p.z);}this.gesto(p,c,c.wu);}
+ arma(){const p=this.port,c=this.cmd;if(this.cheg){c.primeira=true;return;}const cab=false;c.n=c.k==='chute'?'chute':'passe';c.wu=this.parada?CORRIDA:CLIPES[c.n];c.t=0;this.est='gesto';if(!this.parada){const T=this.alvoDe(c);c.yaw=Math.atan2(T.x-p.x,T.z-p.z);}this.gesto(p,c,c.wu);}
  alvoDe(c){return c.k==='chute'?{x:c.x,z:GOL}:{x:c.x,z:c.z};}
- gesto(p,c,wu){const T=this.alvoDe(c),y=Math.atan2(T.x-p.x,T.z-p.z);let pe=p.ref?.pe==='E'?-1:1;if(p.ref?.pe==='A')pe=c.curva>0?-1:1;p.ac={n:c.n,t:0,wu,pe,f:c.forca??.5,alta:c.alta,yaw:y,dur:wu+.55};}
+ gesto(p,c,wu){const T=this.alvoDe(c),y=Math.atan2(T.x-p.x,T.z-p.z);let pe=p.ref?.pe==='E'?-1:1;if(p.ref?.pe==='A')pe=c.curva>0?-1:1;p.ac={n:c.n,t:0,wu,pe,f:c.forca??.5,alta:c.alta,yaw:y,dur:wu+.62};if(this.parada){/* corre até a bola parada e chega com o pé de apoio ao lado dela */const b=this.b,ya=Math.atan2(T.x-b.x,T.z-b.z),l=pe<0?.12:-.12;p.ac.yaw=ya;p.ac.corre={x0:p.x,z0:p.z,x1:b.x-Math.sin(ya)*.42-Math.cos(ya)*l,z1:b.z-Math.cos(ya)*.42+Math.sin(ya)*l};}}
  // ---------- tempo ----------
  escala(){if(this.res)return this.res.r==='gol'?1:1;switch(this.est){case'decide':return this.parada?.35:this.cheg?.115:this.foco>0?.075:clamp(-this.foco*.55,.075,.62);case'conduz':return .66;case'gesto':return .85;default:return 1;}}
  passo(dtr){if(this.pausa)return 0;const al=this.escala();this.esc+=(al-this.esc)*Math.min(1,dtr*(al<this.esc?11:16));if(this.est==='decide'&&!this.parada&&!this.res)this.foco-=dtr;let dt=dtr*this.esc*this.mult;this.dtS=dt;const n=Math.max(1,Math.ceil(Math.max(dt*75,vel(this.b)*dt/.085)));for(let i=0;i<n;i++)this.tique(dt/n);return dt;}
@@ -47,8 +47,10 @@ export class Lance{
  // ---------- jogadores ----------
  move(j,dt){if(j.ac){j.ac.t+=dt;j.y=j.ac.n==='salta'?Math.max(0,1.75*(j.ac.t/.66)*(1-j.ac.t/.66)):j.ac.salta?Math.max(0,j.ac.salta*Math.sin(clamp((j.ac.t-j.ac.wu+.30)/.62)*PI)):0;if(j.ac.t>j.ac.dur&&!j.ac.fica)j.ac=null;}else j.y=0;if(j.tonto>0)j.tonto-=dt;
   if(j.voo){const v=j.voo;v.t+=dt;const u=clamp(v.t/v.T);const s=u*(2-u);j.x=lerp(v.x0,v.x1,s);j.z=lerp(v.z0,v.z1,s);j.vx=j.vz=0;return;}
+  if(j.ac?.corre&&j.ac.t<=j.ac.wu){const c=j.ac.corre,u=clamp(j.ac.t/j.ac.wu),g=q=>q*q*(1.55-.55*q);/* acelera até a bola */const x=lerp(c.x0,c.x1,g(u)),z=lerp(c.z0,c.z1,g(u));j.vx=(x-j.x)/Math.max(dt,1e-4);j.vz=(z-j.z)/Math.max(dt,1e-4);j.x=x;j.z=z;const ym=Math.atan2(c.x1-c.x0,c.z1-c.z0),k=clamp((u-.45)/.4);let a=(j.ac.yaw-ym)%(2*PI);if(a>PI)a-=2*PI;if(a<-PI)a+=2*PI;const y=ym+a*k*k*(3-2*k);let q=(y-j.yaw)%(2*PI);if(q>PI)q-=2*PI;if(q<-PI)q+=2*PI;j.yaw+=clamp(q,-12*dt,12*dt);return;}
   let tx=j.tx,tz=j.tz,tv=j.tv;const d=H(tx-j.x,tz-j.z);let vx=0,vz=0;if(d>.12&&tv>0&&j.tonto<=0){const v=Math.min(tv,Math.sqrt(2*6.2*d)+.4);vx=(tx-j.x)/d*v;vz=(tz-j.z)/d*v;}
   if(j.ac&&(j.ac.n==='passe'||j.ac.n==='chute'||j.ac.n==='voleio')&&!this.parada){vx*=.35;vz*=.35;}
+  if(j.ac&&j.ac.wu&&j.ac.t>j.ac.wu&&(j.ac.n==='chute'||j.ac.n==='passe')){/* segue no embalo depois de bater */const q=Math.exp(-dt*2.6);vx=j.vx*q;vz=j.vz*q;}
   const A=(j.tonto>0?5:j.gk?11:lerp(6.5,9,clamp((j.at.vel-40)/58)))*dt,ax=vx-j.vx,az=vz-j.vz,l=H(ax,az);const k=l>A?A/l:1;j.vx+=ax*k;j.vz+=az*k;j.x+=j.vx*dt;j.z+=j.vz*dt;
   // não atravessa os outros
   for(const o of this.J){if(o===j||o.voo)continue;const dx=j.x-o.x,dz=j.z-o.z,q=dx*dx+dz*dz;if(q<.36&&q>1e-5){const m=Math.sqrt(q),e=(.6-m)*.5;j.x+=dx/m*e;j.z+=dz/m*e;}}

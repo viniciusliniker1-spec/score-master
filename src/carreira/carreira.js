@@ -46,6 +46,24 @@ export function proximo(C,W){const T=C.T;for(;;){const e=T.cal[T.ix];if(!e)retur
   if(j){j.eu=j.sel?s:eu;j.id=C.ano*100+T.ix;j.ev=e;return j;}resolve(C,W,null);}}
 const ordemFixa=(C,W)=>embaralha(W.ligas[C.T.liga].clubes,rng(C.sem+C.ano*5));
 const chaveCopa=c=>{const o=[];for(let i=0;i<c.at.length;i+=2)o.push([c.at[i],c.at[i+1]]);return o;};
+// trilha da temporada: todo compromisso do calendário, com o que já se sabe dele. res:[adv,meus,deles,estrelas,0 fora|1 simulado|2 jogado,1|0|-1,pênaltis]
+export function agenda(C,W,j=null){const T=C.T,eu=C.clube,s=TIME_SEL(C.eu.pais),R=rodadas(ordemFixa(C,W),T.turnos),o=[],tl=T.tl||{};T.cal.forEach((e,ix)=>{const r=tl[ix]||null,pas=ix<T.ix,n={ix,t:e.t,pas,atual:ix===T.ix,res:r,adv:r?r[0]:null,casa:true};const pa=(p,x)=>{if(p){n.adv=p[0]===x?p[1]:p[0];n.casa=p[0]===x;}};
+  if(e.t==='liga'){const p=meu(R[e.r],eu);if(!p)return;pa(p,eu);n.comp=W.ligas[T.liga].nome;n.fase=`Rodada ${e.r+1}`;}
+  else{if(pas&&!r)return;
+   if(e.t==='copa'){if(!pas&&!T.copa.vivo)return;const q=T.copa.fase>>e.f;n.comp=T.copa.n;n.fase=NOME_FASE(q);n.fim=q===2;n.mata=1;if(!pas&&T.copa.at.length===q)pa(meu(chaveCopa(T.copa),eu),eu);}
+   else if(e.t==='cont'){const g=T.cont.G.findIndex(g=>g.includes(eu));n.comp=T.cont.n;n.fase=`Grupo ${'ABCDEFGH'[g]} · jogo ${e.f+1}`;pa(meu(ORDEM_G[e.f].map(([a,b])=>[T.cont.G[g][a],T.cont.G[g][b]]),eu),eu);}
+   else if(e.t==='contM'){if(!pas&&!T.cont.vivo)return;const q=16>>e.f;n.comp=T.cont.n;n.fase=NOME_FASE(q);n.fim=q===2;n.mata=1;if(!pas&&T.cont.at?.length===q)pa(meu(chaveCopa(T.cont),eu),eu);}
+   else if(e.t==='amis'){n.comp='Amistoso da seleção';n.fase='Data FIFA';n.sel=1;n.talvez=!pas;}
+   else if(e.t==='selT'){if(!pas&&T.sel&&(!T.selEu||!T.sel.vivo))return;const q=T.sel?T.sel.passa>>(e.f-3):32>>(e.f-3);if(e.f>=3&&q<2)return;n.comp=T.sel?.n||(e.tor==='copa'?'Copa do Mundo':contSel(C.eu.pais));n.fase=e.f<3?`Grupo · jogo ${e.f+1}`:NOME_FASE(q);n.fim=e.f>=3&&q===2;n.sel=1;n.talvez=!T.sel;n.mata=e.f>=3?1:0;}}
+  if(r)n.adv=r[0];else if(j&&n.atual){n.adv=j.adv;n.casa=j.casa;n.comp=j.comp;n.fase=j.fase;n.talvez=false;}o.push(n);});return o;}
+const contSel=p=>[['Copa América',AMERICAS],['Eurocopa',EUROPA],['Copa Africana',AFRICA],['Copa da Ásia',ASIA]].find(g=>g[1].includes(p))?.[0]||'Copa do Mundo';
+// situação do jogador em cada competição da temporada
+export function situacao(C,W){const T=C.T,o=[],L=ordem(T.tab);o.push({comp:W.ligas[T.liga].nome,s:T.rd?`${L.indexOf(C.clube)+1}º · rodada ${T.rd}/${T.N}`:`${T.N} rodadas`,aba:'liga'});const k=(c,n,aba,eu)=>{if(!c)return;let s;if(c.camp)s=c.camp===eu?'Campeão':'Encerrada';else if(!c.vivo)s='Eliminado';else if(c.fase==='g'){const g=c.G.findIndex(g=>g.includes(eu)),t=c.tab[g];s=t&&Object.values(t).some(x=>x[1])?`${ordem(t).indexOf(eu)+1}º do grupo`:'Fase de grupos';}else s=NOME_FASE(c.at.length);o.push({comp:n,s,aba,fora:s==='Eliminado'||s==='Encerrada'});};k(T.copa,T.copa?.n,'copa',C.clube);k(T.cont,T.cont?.n,'cont',C.clube);if(T.sel&&T.selEu)k(T.sel,T.sel.n,'sel',TIME_SEL(C.eu.pais));return o;}
+// o que está em jogo na partida
+export function emJogo(C,W,j){const T=C.T;if(j.mata){const n=(j.sel?T.sel:j.ev.t==='copa'?T.copa:T.cont).at.length;return n===2?'Vale a taça':`Quem vencer vai para ${{4:'a final',8:'a semifinal',16:'as quartas',32:'as oitavas'}[n]||'a próxima fase'}`;}
+ if(j.ev.t==='liga'){const L=ordem(T.tab),p=L.indexOf(C.clube)+1,d=T.tab[L[0]][0]-T.tab[C.clube][0],a=L.indexOf(j.adv)+1;if(!T.rd)return'Estreia no campeonato';if(p===1)return`Você lidera com ${T.tab[C.clube][0]} pontos`;return`Você é ${p}º, ${d===0?'empatado com o líder':`a ${d} ${d===1?'ponto':'pontos'} do líder`} · adversário em ${a}º`;}
+ if(j.ev.t==='cont'||j.ev.t==='selT'){const c=j.sel?T.sel:T.cont,g=c.G.findIndex(g=>g.includes(j.eu)),t=c.tab[g];return Object.values(t).some(x=>x[1])?`${ordem(t).indexOf(j.eu)+1}º do grupo com ${t[j.eu][0]} ${t[j.eu][0]===1?'ponto':'pontos'}. Passam os dois primeiros`:'Estreia na fase de grupos. Passam os dois primeiros';}
+ return'Teste com a camisa da seleção';}
 // registra o resultado do jogo do usuário (ou null) e simula os outros. res:{g:[eu,ele],p:[eu,ele]|null}
 export function resolve(C,W,res,jogo){const T=C.T,e=T.cal[T.ix],r=rng(C.sem+C.ano*1009+T.ix*31),F=t=>forcaTime(W,t);T.ix++;let info={};const eu=jogo?.eu;
  const placar=(a,b,neutro)=>{if(res&&(a===eu||b===eu))return a===eu?res.g:[res.g[1],res.g[0]];return placarRapido(F(a),F(b),!neutro,r);};
@@ -62,7 +80,7 @@ function artilheiros(C,W,c,g,r){if(g<=0)return;const T=C.T,o=W.onze(c);const p=o
 export function artilharia(C,W,n=10){const T=C.T,ix={};for(const c of W.ligas[T.liga].clubes)for(const j of W.el.get(c))ix[j.id]=[j.c,c];const L=Object.entries(T.art).filter(([i])=>ix[i]).map(([i,g])=>({n:ix[i][0],c:ix[i][1],g}));L.push({n:C.eu.camisa,c:C.clube,g:T.est.gl||0,eu:1});return L.sort((a,b)=>b.g-a.g||(b.eu?1:0)-(a.eu?1:0)).slice(0,n);}
 // ---------------------------------------------------------------- depois do jogo
 export function depois(C,W,jogo,R){ // R:{g:[eu,ele],p,meus,assist,nota,estrelas,jogou,simulado}
- const T=C.T,info=resolve(C,W,{g:R.g,p:R.p,meus:R.meus||0},jogo);const v=R.g[0]>R.g[1]||R.p&&R.p[0]>R.p[1],em=!v&&R.g[0]===R.g[1]&&!R.p;T.res.unshift([jogo.adv,R.g[0],R.g[1],jogo.comp,R.meus||0,R.assist||0,R.jogou?+R.nota.toFixed(1):0]);if(T.res.length>12)T.res.pop();
+ const T=C.T,info=resolve(C,W,{g:R.g,p:R.p,meus:R.meus||0},jogo);const v=R.g[0]>R.g[1]||R.p&&R.p[0]>R.p[1],em=!v&&R.g[0]===R.g[1]&&!R.p;T.res.unshift([jogo.adv,R.g[0],R.g[1],jogo.comp,R.meus||0,R.assist||0,R.jogou?+R.nota.toFixed(1):0]);if(T.res.length>12)T.res.pop();(T.tl??={})[T.ix-1]=[jogo.adv,R.g[0],R.g[1],R.estrelas||0,R.jogou?(R.simulado?1:2):0,v?1:em?0:-1,R.p?`${R.p[0]}-${R.p[1]}`:0];
  let pe=0;if(R.jogou){T.est.j++;T.est.g+=R.meus;T.est.a+=R.assist;T.est.n+=R.nota;T.est.nn++;if(R.nota>=8)T.est.mv++;if(jogo.ev.t==='liga')T.est.gl=(T.est.gl||0)+R.meus;C.tot.j++;C.tot.g+=R.meus;C.tot.a+=R.assist;if(jogo.sel){C.tot.sel++;C.tot.sg+=R.meus;}
   const tr=[1,1.15,1.3,1.5][C.equipe.treino],jov=idade(C)<=20?1.35:idade(C)<=24?1.1:idade(C)>=31?.8:1;pe=Math.max(1,Math.round((1+(R.estrelas||0)*1.1+Math.max(0,R.nota-6.5)*.7)*tr*jov*(R.simulado?.55:1)*(C.curta?1.35:1)));C.pe+=pe;C.energia=clamp(C.energia-(R.simulado?11:14)*(C.curta?.9:.75),0,100);C.moral=clamp(C.moral+(R.nota-[5.9,6.15,6.4,6.5][papel(C,W)])*3+(v?1.5:em?0:-1),5,100);C.forma=lerp(C.forma,(R.nota-6.5)*.8,.35);C.rep=clamp(C.rep+(R.nota-6.6)*.35*jogo.peso+R.meus*.12,0,100);if(!R.simulado&&R.estrelas===3)C.voltas=Math.min(9,C.voltas+1);}
  else{C.moral=clamp(C.moral-2.5,5,100);}

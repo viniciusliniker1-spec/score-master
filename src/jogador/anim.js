@@ -1,4 +1,5 @@
-// Movimento dos jogadores: capturas reais misturadas por velocidade, ações por cima e ajustes por cinemática inversa.
+// Movimento dos jogadores: passadas misturadas pela velocidade, gestos animados por cima e ajustes por cinemática inversa.
+// A fase da passada anda pela distância percorrida, então o pé de apoio não escorrega.
 import * as T from 'three';import {clamp,lerp,damp,suave,angd} from '../util.js';
 let M=null;
 export async function carregarMov(url){const r=await fetch(url);if(!r.ok)throw Error('movimentos '+r.status);let b=await r.arrayBuffer();const u=new Uint8Array(b);if(u[0]===0x1f&&u[1]===0x8b)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -18,60 +19,53 @@ const pre=(q,i,x,y,z,w)=>{const a=q[i],b=q[i+1],c=q[i+2],d=q[i+3];q[i]=w*a+x*d+y
 const amp=(q,i,k)=>{let w=q[i+3],s=1;if(w<0){s=-1;w=-w;}const a=Math.acos(clamp(w,-1,1)),sn=Math.sin(a);if(sn<1e-4)return;const f=Math.sin(a*k)/sn*s;q[i]*=f;q[i+1]*=f;q[i+2]*=f;q[i+3]=Math.cos(a*k);};
 const eix=(e,a)=>{const s=Math.sin(a/2);return[e===0?s:0,e===1?s:0,e===2?s:0,Math.cos(a/2)];};
 const _v=new T.Vector3(),_w=new T.Vector3(),_x=new T.Vector3(),_y=new T.Vector3(),_q=new T.Quaternion(),_r=new T.Quaternion(),_m=new T.Matrix4(),_p=new T.Vector3(),_s=new T.Vector3(),_u=new T.Vector3();
-// poses autorais (graus) para o que não existe em captura: [osso, x, y, z]
-const POSES={
- carrinho:[['quadril',-52,0,0],['lombar',18,0,0],['peito',22,0,0],['cabeca',18,0,0],['coxaD',-58,0,-4],['canelaD',12,0,0],['peD',-18,0,0],['coxaE',-82,0,34],['canelaE',112,0,0],['bracoE',30,0,-34],['bracoD',42,0,34],['antebracoE',-30,0,0],['antebracoD',-24,0,0]],
- ajoelha:[['quadril',-16,0,0],['lombar',-8,0,0],['peito',-14,0,0],['cabeca',-18,0,0],['coxaE',-22,0,9],['coxaD',-22,0,-9],['canelaE',112,0,0],['canelaD',112,0,0],['peE',52,0,0],['peD',52,0,0],['bracoE',-8,0,36],['bracoD',-8,0,-36],['antebracoE',-18,-20,0],['antebracoD',-18,20,0]],
- bracos:[['bracoE',-22,0,92],['bracoD',-22,0,-92],['antebracoE',-14,-18,12],['antebracoD',-14,18,-12],['peito',-10,0,0],['cabeca',-10,0,0]],
- aviao:[['bracoE',0,0,42],['bracoD',0,0,-42],['antebracoE',-4,0,0],['antebracoD',-4,0,0],['peito',10,0,0]],
- maos:[['bracoE',-62,-46,58],['bracoD',-62,46,-58],['antebracoE',-60,-88,0],['antebracoD',-60,88,0],['cabeca',22,0,0],['peito',10,0,0]],
- queda:[['quadril',74,0,0],['lombar',-10,0,0],['peito',-12,0,0],['cabeca',-26,0,0],['coxaE',-8,0,6],['coxaD',-26,0,-8],['canelaE',26,0,0],['canelaD',62,0,0],['bracoE',-96,0,40],['bracoD',-96,0,-40],['antebracoE',-52,0,0],['antebracoD',-52,0,0]],
- esticado:[['quadril',0,0,0],['lombar',-6,0,0],['peito',-8,0,0],['cabeca',-4,0,0],['coxaE',-12,0,3],['coxaD',-34,0,-5],['canelaE',16,0,0],['canelaD',52,0,0],['peE',30,0,0],['peD',26,0,0],['bracoE',-168,0,-12],['bracoD',-168,0,12],['antebracoE',-10,0,0],['antebracoD',-10,0,0]],
- abraco:[['bracoE',-72,0,10],['bracoD',-78,0,-10],['antebracoE',-52,-24,0],['antebracoD',-56,24,0],['peito',14,0,0],['lombar',8,0,0],['cabeca',12,0,0]],
-};
-let PC=null;const _e=new T.Euler();
-function poses(){if(PC)return PC;PC={};for(const n in POSES){const p=nova();for(let k=0;k<M.nb;k++)p.q[k*4+3]=1;p.m=new Float32Array(M.nb);for(const [o,x,y,z] of POSES[n]){_q.setFromEuler(_e.set(x*Math.PI/180,y*Math.PI/180,z*Math.PI/180,'ZYX'));p.q.set([_q.x,_q.y,_q.z,_q.w],M.ix[o]*4);p.m[M.ix[o]]=1;}PC[n]=p;}return PC;}
 const CIMA=()=>CIMA.m??=Float32Array.from(M.ossos.map(n=>/torax|peito|pescoco|cabeca|clav|braco|mao/.test(n)?1:n==='lombar'?.5:0));
+// velocidades em que cada passada é natural (m/s)
+const NOS=[['andar',1.25],['trote',3.0],['correr',5.7],['sprint',8.3]];
 export class Animador{
- constructor(J){this.J=J;this.P=nova();this.A=nova();this.B=nova();this.fase=Math.random();this.t=Math.random()*9;this.pa=0;this.v=0;this.inc=0;this.incL=0;this.ang=0;this.gy=null;this.pis=1+Math.random()*3;this.cabY=0;this.cabP=0;
-  const o=M.ossos.map(n=>J.b[n]);this.os=o;const d=(a,b)=>J.b[b].position.length();this.perna=(d('coxaE','canelaE')+d('canelaE','peE'));const j=J.J,ib=n=>malhaIx(J,n);
+ constructor(J){this.J=J;this.P=nova();this.A=nova();this.B=nova();this.X=nova();this.xk=0;this.fase=Math.random();this.t=Math.random()*9;this.pa=0;this.v=0;this.inc=0;this.incL=0;this.ang=0;this.lat=0;this.re=0;this.gy=null;this.pis=1+Math.random()*3;this.cabY=0;this.cabP=0;this.wa=0;
+  const h=J.o?.dna?.semente||(Math.random()*1e6|0),r=k=>{const x=Math.sin(h*12.9898+k*78.233)*43758.5453;return x-Math.floor(x);};this.jeito={braco:.90+.30*r(1),tronco:(r(2)-.5)*.07,perna:.96+.10*r(3),abre:(r(4)-.4)*.14,cab:(r(5)-.5)*.10,par:r(6)<.5?'parado':'parado2'};
+  this.os=M.ossos.map(n=>J.b[n]);const d=(a,b)=>J.b[b].position.length();this.perna=(d('coxaE','canelaE')+d('canelaE','peE'));const j=J.J,ib=n=>malhaIx(J,n);
   this.hA=j[ib('peE')][1]-J.pe;this.hT=j[ib('pontaE')][1]-J.pe;this.rest=J.b.quadril.position.clone();this.vis=new T.Vector3();}
- // e: {x,y,z,yaw,vx,vz, acao:{n,...}|null, olha:Vector3|null, gol:bool, tenso:0..1, cond:0..1}
- passo(dt,e){const {P,A,B,J}=this,G=J.grupo,esc=J.esc,L=this.perna*esc;this.t+=dt;const s=Math.hypot(e.vx,e.vz);this.v=damp(this.v,s,14,dt);const v=this.v;
-  let rel=s>.25?angd(e.yaw,Math.atan2(e.vx,e.vz)):0,re=0;if(Math.abs(rel)>1.75){re=1;rel=angd(0,rel+Math.PI);}this.ang=damp(this.ang,clamp(rel,-1.2,1.2)*Math.min(1,s/1.2),12,dt);
-  // passada: mistura por velocidade e avança a fase pelo comprimento do passo
-  const c=M.c,va=c.andar.v*L,vt=c.trote.v*L,vc=c.correr.v*L;let La=c.andar.v*c.andar.dur*L,Lt=c.trote.v*c.trote.dur*L,Lc=c.correr.v*c.correr.dur*L,k1=clamp((v-va)/(vt-va)),k2=clamp((v-vt)/1.6),sp=clamp((v-4.3)/4);
-  const passo=re?.62*L*1.45:lerp(lerp(La,Lt,k1),Lc*(1+.55*sp),k2);this.fase=(this.fase+(re?-1:1)*0+dt*Math.max(v,0)/Math.max(passo,.3))%1;const f=this.fase;
-  const par=e.tenso>.5?'defesa':'parado';amostra(par,this.t,P);
-  if(v>.06){if(re){amostra('tras',f*c.tras.dur,A);}else{amostra('andar',f*c.andar.dur,A);if(k1>0){amostra('trote',f*c.trote.dur,B);mistura(A,B,k1);}if(k2>0){amostra('correr',f*c.correr.dur,B);mistura(A,B,k2);}if(sp>0)for(const n of['coxaE','coxaD','canelaE','canelaD','bracoE','bracoD'])amp(A.q,M.ix[n]*4,1+(n[0]==='b'?.25:n.startsWith('coxa')?.34:.16)*sp);}
-   mistura(P,A,suave(0,.9,v));}
-  if(e.cond&&v>1){/* conduzindo: tronco baixo, braços abertos */for(const [n,z] of[['bracoE',.22],['bracoD',-.22]])mul(P.q,M.ix[n]*4,...eix(2,z*e.cond));mul(P.q,M.ix.lombar*4,...eix(0,.10*e.cond));}
+ // passadas: escolhe e mistura pela velocidade e pela direção em relação ao corpo
+ anda(dt,v,rel,O){const {A,B}=this,c=M.c,L=this.perna*this.J.esc,ab=Math.abs(rel),q=this.jeito;
+  let i=0;while(i<NOS.length-2&&v>NOS[i+1][1])i++;const [n0,v0]=NOS[i],[n1,v1]=NOS[i+1],u=clamp((v-v0)/(v1-v0),0,1.25);const passo=lerp(c[n0].passo,c[n1].passo,u)*L*(v<v0?clamp(v/v0,.62,1):1);
+  const wl=this.wl=damp(this.wl||0,ab>1.0&&ab<2.2?1:0,9,dt),wt=this.wt=damp(this.wt||0,ab>=2.2?1:0,9,dt);const lado=rel>0?'ladoE':'ladoD',pl=c[lado].passo*L,pt=c.tras.passo*L*lerp(1,1.5,clamp((v-1)/2));
+  const p=lerp(lerp(passo,pl,wl),pt,wt);this.fase=(this.fase+dt*Math.min(v/Math.max(p,.3),2.7))%1;const f=this.fase;
+  amostra(n0,f*c[n0].dur,A);if(u>0){amostra(n1,f*c[n1].dur,B);mistura(A,B,Math.min(u,1));}
+  if(q.braco!==1)for(const n of['bracoE','bracoD'])amp(A.q,M.ix[n]*4,lerp(1,q.braco,.6));
+  if(wl>.01){amostra(lado,f*c[lado].dur,B);mistura(A,B,wl);}if(wt>.01){amostra('tras',f*c.tras.dur,B);mistura(A,B,wt);}
+  mistura(O,A,suave(.05,.75,v));}
+ // e: {x,y,z,yaw,vx,vz, base, acao:{clipe,t,...}|null, olha:Vector3|null, gol:bool, tenso:0..1, cond:0..1}
+ passo(dt,e){const {P,A,B,J}=this,G=J.grupo,esc=J.esc,L=this.perna*esc,q=this.jeito,I=M.ix;this.t+=dt;const s=Math.hypot(e.vx,e.vz);this.v=damp(this.v,s,12,dt);const v=this.v;
+  let rel=s>.25?angd(e.yaw,Math.atan2(e.vx,e.vz)):0;const ar=Math.abs(rel);
+  const base=e.base||(e.gol?'guarda':e.tenso>.5?'pronto':q.par);amostra(base,this.t*(e.gol?1.1:1),P);if(v>.06)this.anda(dt,v,rel,P);
   // quadril aponta para onde vai, ombros para onde olha
-  if(Math.abs(this.ang)>.01){const i=M.ix;pre(P.q,i.quadril*4,...eix(1,this.ang));for(const n of['lombar','torax','peito'])pre(P.q,i[n]*4,...eix(1,-this.ang*.30));}
-  // inclinação por aceleração e curva
-  const cy=Math.cos(e.yaw),sy=Math.sin(e.yaw),ax=(e.vx-(this.pvx??e.vx))/Math.max(dt,1e-3),az=(e.vz-(this.pvz??e.vz))/Math.max(dt,1e-3);this.pvx=e.vx;this.pvz=e.vz;const af=ax*sy+az*cy,al=ax*cy-az*sy;this.inc=damp(this.inc,clamp(af*.014,-.22,.20)-sp*.20,7,dt);this.incL=damp(this.incL,clamp(-al*.022,-.30,.30),7,dt);
-  pre(P.q,M.ix.quadril*4,...eix(0,this.inc));pre(P.q,M.ix.quadril*4,...eix(2,this.incL));
-  // ação por cima
-  const a=e.acao;let ox=0,oz=0,ge=0,rol=0;this.pa=a?1:Math.max(0,this.pa-dt/.22);
-  if(a){this.ua=a;}const u=a||(this.pa>0?this.ua:null);
-  if(u){const w=a?suave(0,u.ent??.12,u.t-(u.ini??0)*0)*(u.peso??1):this.pa*(u.peso??1);
-   if(u.clipe){const cl=M.c[u.clipe],tt=(u.de??0)+u.t*(u.vel??1);amostra(u.clipe,tt,B,u.esp);const sai=cl.l?1:1-suave(cl.dur-.28,cl.dur,tt);mistura(P,B,w*sai,P,u.cima?CIMA():null);if(u.raiz){ox=B.h[0]*L*w*sai;oz=B.h[2]*L*w*sai;}}
-   if(u.pose){const p=poses()[u.pose];for(let k=0;k<M.nb;k++)if(p.m[k]){const i=k*4;nl(P.q,i,P.q[i],P.q[i+1],P.q[i+2],P.q[i+3],p.q[i],p.q[i+1],p.q[i+2],p.q[i+3],w);}if(u.livre)ge=w;P.h[3]*=1-w;}
-   if(u.pose2){const p=poses()[u.pose2];for(let k=0;k<M.nb;k++)if(p.m[k]){const i=k*4;nl(P.q,i,P.q[i],P.q[i+1],P.q[i+2],P.q[i+3],p.q[i],p.q[i+1],p.q[i+2],p.q[i+3],w);}}
-   if(u.rola)rol=u.rola*w;if(u.nod){const n=Math.sin(clamp((u.t-u.nod+.16)/.32)*Math.PI);pre(P.q,M.ix.peito*4,...eix(0,-.35*Math.cos(clamp((u.t-u.nod+.16)/.32)*Math.PI)*n));mul(P.q,M.ix.pescoco*4,...eix(0,.55*n));}}
+  const res=ar<=1.0?rel:ar<2.2?rel-Math.sign(rel)*Math.PI/2:rel-Math.sign(rel)*Math.PI;this.ang=damp(this.ang,clamp(res,-1.0,1.0)*Math.min(1,s/1.4),9,dt);
+  if(Math.abs(this.ang)>.01){pre(P.q,I.quadril*4,...eix(1,this.ang));for(const n of['lombar','torax','peito'])pre(P.q,I[n]*4,...eix(1,-this.ang*.27));}
+  // inclinação: na arrancada e na freada o tronco vai na frente; na curva o corpo todo deita
+  const cy=Math.cos(e.yaw),sy=Math.sin(e.yaw),d1=Math.max(dt,1e-3),ax=clamp((e.vx-(this.pvx??e.vx))/d1,-12,12),az=clamp((e.vz-(this.pvz??e.vz))/d1,-12,12);this.pvx=e.vx;this.pvz=e.vz;const af=ax*sy+az*cy,al=ax*cy-az*sy;this.inc=damp(this.inc,clamp(af*.022,-.20,.16),6,dt);this.incL=damp(this.incL,clamp(-al*.030,-.26,.26),6,dt);
+  const li=this.inc+q.tronco*clamp(v/3);pre(P.q,I.quadril*4,...eix(0,li*.55));for(const S of['E','D'])pre(P.q,I['coxa'+S]*4,...eix(0,-li*.42));pre(P.q,I.lombar*4,...eix(0,li*.45));pre(P.q,I.quadril*4,...eix(2,this.incL));pre(P.q,I.torax*4,...eix(2,-this.incL*.35));
+  if(e.cond&&v>1){/* conduzindo: olho na bola, braços um pouco abertos */for(const [n,z] of[['bracoE',.16],['bracoD',-.16]])pre(P.q,I[n]*4,...eix(2,z*e.cond));mul(P.q,I.lombar*4,...eix(0,.05*e.cond));}
+  // gesto por cima da passada
+  const a=e.acao;let abs=0,ha=0,ox=0,oz=0;if(a){if(!this.ua||this.ua.clipe!==a.clipe||a.t<this.ua.t-.05){if(this.pa>.2){this.X.q.set(this.Y||P.q);this.xk=1;}}this.ua=a;this.pa=1;this.tu=a.t;}else if(this.pa>0){this.pa=Math.max(0,this.pa-dt/(this.ua?.sai??.24));this.tu+=dt;}
+  const u=a||(this.pa>0?this.ua:null);let w=0;this.anc=null;
+  if(u){const cl=M.c[u.clipe],tt=(u.de??0)+(a?a.t:this.tu)*(u.vel??1);if(cl&&tt>=0){amostra(u.clipe,tt,B,u.esp);const fim=cl.l||u.fica?1:1-suave(cl.dur-(u.sai??.24),cl.dur,tt);w=(a?suave(0,u.ent??.10,tt-Math.max(0,u.de??0)):suave(0,1,this.pa))*fim*(u.peso??1);const cima=u.cima?CIMA():null;const h3=P.h[3];mistura(P,B,w,P,cima);if(cima)P.h[3]=h3;if(u.semAlt)P.h[3]=lerp(P.h[3],0,w);
+    if(!cima){ox=B.h[0]*L*w;oz=B.h[2]*L*w;if(cl.abs){abs=w;ha=B.h[1]*this.perna;}}
+    if(u.anc){const g=u.anc,px=cl.pe?cl.pe[0]*(u.esp?-1:1)*L:0,pz=cl.pe?cl.pe[2]*L:0;const wa=(a?suave(0,1,clamp(tt-Math.max(0,u.de??0),0,9)/Math.max(.05,(cl.tc-Math.max(0,u.de??0))*.92)):1)*fim*(a?1:suave(0,1,this.pa));this.anc={x:g.x-(px*cy+pz*sy),z:g.z-(-px*sy+pz*cy),w:wa};}}}
+  // troca brusca de gesto: funde com a última pose
+  if(this.xk>0){this.xk=Math.max(0,this.xk-dt/.16);mistura(P,this.X,suave(0,1,this.xk),P);}(this.Y??=new Float32Array(P.q.length)).set(P.q);
   // cabeça acompanha a bola
-  if(e.olha&&!(u&&u.semCabeca)){_v.set(e.olha.x-e.x,(e.olha.y-1.5),e.olha.z-e.z);const dd=Math.hypot(_v.x,_v.z);let yw=angd(e.yaw,Math.atan2(_v.x,_v.z));yw=Math.abs(yw)>2.4?0:clamp(yw,-1.15,1.15);const pt=clamp(-Math.atan2(_v.y,Math.max(dd,.6)),-.5,.75);this.cabY=damp(this.cabY,yw,7,dt);this.cabP=damp(this.cabP,pt,7,dt);}else{this.cabY=damp(this.cabY,0,5,dt);this.cabP=damp(this.cabP,0,5,dt);}
-  const kc=(u?.cab??1);for(const [n,w] of[['peito',.18],['pescoco',.34],['cabeca',.42]]){pre(P.q,M.ix[n]*4,...eix(1,this.cabY*w*kc));mul(P.q,M.ix[n]*4,...eix(0,this.cabP*(n==='peito'?.1:w)*kc*.8));}
-  if(e.ergue){mul(P.q,M.ix.pescoco*4,...eix(0,-e.ergue*.45));mul(P.q,M.ix.cabeca*4,...eix(0,-e.ergue*.55));}
+  if(e.olha&&!(u&&u.semCabeca)){_v.set(e.olha.x-e.x,(e.olha.y-1.5),e.olha.z-e.z);const dd=Math.hypot(_v.x,_v.z);let yw=angd(e.yaw,Math.atan2(_v.x,_v.z));yw=Math.abs(yw)>2.3?0:clamp(yw,-1.05,1.05);const pt=clamp(-Math.atan2(_v.y,Math.max(dd,1.0)),-.45,.42);this.cabY=damp(this.cabY,yw,6,dt);this.cabP=damp(this.cabP,pt,6,dt);}else{this.cabY=damp(this.cabY,0,5,dt);this.cabP=damp(this.cabP,0,5,dt);}
+  const kc=(u&&!u.cima?lerp(1,.35,w):1)*(u?.cab??1);for(const [n,k] of[['peito',.16],['pescoco',.36],['cabeca',.44]]){pre(P.q,I[n]*4,...eix(1,this.cabY*k*kc));mul(P.q,I[n]*4,...eix(0,this.cabP*(n==='peito'?.08:k)*kc*.8));}
+  if(e.ergue){mul(P.q,I.pescoco*4,...eix(0,-e.ergue*.45));mul(P.q,I.cabeca*4,...eix(0,-e.ergue*.55));}
   for(let k=0;k<M.nb;k++){const i=k*4;this.os[k].quaternion.set(P.q[i],P.q[i+1],P.q[i+2],P.q[i+3]);}
-  if(rol){_q.setFromAxisAngle(_v.set(0,0,1),rol);J.b.quadril.quaternion.premultiply(_q);}
-  // dedos relaxados; goleiro abre a mão
-  const cu=e.gol?.12:.42+.25*sp;for(const S of['E','D']){const z=S==='E'?1:-1;J.b['dedosA'+S].quaternion.setFromAxisAngle(_v.set(0,.25*z,-1*z).normalize(),cu);J.b['dedosB'+S].quaternion.setFromAxisAngle(_v.set(0,.25*z,-1*z).normalize(),cu*1.2);}
-  // altura: o pé mais baixo toca a grama
-  const H=J.b.quadril;let mn=9;for(const S of['E','D']){_p.copy(J.b['coxa'+S].position).applyQuaternion(H.quaternion);_q.copy(H.quaternion).multiply(J.b['coxa'+S].quaternion);_p.add(_v.copy(J.b['canela'+S].position).applyQuaternion(_q));if(ge)mn=Math.min(mn,_p.y-.055);_q.multiply(J.b['canela'+S].quaternion);_p.add(_v.copy(J.b['pe'+S].position).applyQuaternion(_q));_q.multiply(J.b['pe'+S].quaternion);mn=Math.min(mn,_p.y+_v.set(0,-this.hA,-.055).applyQuaternion(_q).y);_p.add(_v.copy(J.b['ponta'+S].position).applyQuaternion(_q));_q.multiply(J.b['ponta'+S].quaternion);mn=Math.min(mn,_p.y+_v.set(0,-this.hT,.055).applyQuaternion(_q).y);}
-  if(ge){mn=Math.min(mn,-.115);if(u.pose==='queda'||rol)mn=Math.min(mn,-.13);}
-  const alvo=-mn+P.h[3]*this.perna*(u&&u.clipe&&!u.semAlt?1:.55);this.gy=this.gy===null?alvo:damp(this.gy,alvo,ge?16:40,dt);H.position.set(0,this.gy,0);
-  this.vis.set(e.x+(ox*cy+oz*sy),(e.y||0),e.z+(-ox*sy+oz*cy));G.position.copy(this.vis);G.rotation.y=e.yaw;
+  // mãos: fechadas na corrida, soltas no descanso, abertas no goleiro
+  const cu=damp(this.mao??.5,e.gol?.16:u&&!u.cima&&u.maos!=null?u.maos:.40+.77*clamp((v-.8)/2.4),8,dt);this.mao=cu;for(const S of['E','D']){const z=S==='E'?1:-1;J.b['dedosA'+S].quaternion.setFromAxisAngle(_v.set(0,.25*z,-1*z).normalize(),cu);J.b['dedosB'+S].quaternion.setFromAxisAngle(_v.set(0,.25*z,-1*z).normalize(),cu*1.35);if(J.b['polegar'+S])J.b['polegar'+S].quaternion.setFromAxisAngle(_v.set(0,-z,0),cu*.45);}
+  // altura: o pé mais baixo toca a grama; corpo no chão usa a altura do próprio gesto
+  const H=J.b.quadril;let mn=9;for(const S of['E','D']){_p.copy(J.b['coxa'+S].position).applyQuaternion(H.quaternion);_q.copy(H.quaternion).multiply(J.b['coxa'+S].quaternion);_p.add(_v.copy(J.b['canela'+S].position).applyQuaternion(_q));_q.multiply(J.b['canela'+S].quaternion);_p.add(_v.copy(J.b['pe'+S].position).applyQuaternion(_q));_q.multiply(J.b['pe'+S].quaternion);mn=Math.min(mn,_p.y+_v.set(0,-this.hA,-.055).applyQuaternion(_q).y);_p.add(_v.copy(J.b['ponta'+S].position).applyQuaternion(_q));_q.multiply(J.b['ponta'+S].quaternion);mn=Math.min(mn,_p.y+_v.set(0,-this.hT,0).applyQuaternion(_q).y,_p.y+_v.set(0,-this.hT,.075).applyQuaternion(_q).y);}
+  const alvo=lerp(-mn+P.h[3]*this.perna,ha,abs);this.gy=this.gy===null?alvo:damp(this.gy,alvo,abs>.01?26:38,dt);H.position.set(ox/esc,this.gy,oz/esc);
+  this.vis.set(e.x,e.y||0,e.z);if(this.anc&&this.anc.w>0){const g=this.anc;this.vis.x=lerp(e.x,g.x,g.w);this.vis.z=lerp(e.z,g.z,g.w);}G.position.copy(this.vis);G.rotation.y=e.yaw;
   this.pis-=dt;if(J.faces){const p=this.pis<.12?Math.sin(clamp(this.pis/.12)*Math.PI):0;if(this.pis<0)this.pis=2+Math.random()*4;J.rosto(0,p);J.rosto(1,this.sor=damp(this.sor||0,e.sorri||0,5,dt));J.rosto(2,this.esf=damp(this.esf||0,e.forca||0,8,dt));J.rosto(3,this.esp=damp(this.esp||0,e.espanto||0,6,dt));}
  }
  // leva a mão ou o pé até um ponto do mundo (dois ossos)
